@@ -1,0 +1,3324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector Operations — A Visual Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rg-950:#04190F;
+  --rg-900:#06281C;
+  --rg-800:#0B3D2E;
+  --rg-700:#10533C;
+  --rg-600:#15724F;
+  --rg-500:#1E8E60;
+  --rg-400:#2FAF78;
+  --rg-300:#6BCC9F;
+  --rg-200:#A9E3C6;
+  --rg-100:#D6F2E3;
+  --rg-050:#EDF9F3;
+  --white:#FFFFFF;
+  --ink:#0C1A14;
+  --ink-soft:#3A4A42;
+  --gold:#C9A227;
+  --orange:#F08A3C;
+  --sky:#4FB3E8;
+  --teal:#2BA69E;
+  --sun:#FFC94A;
+  --pink:#F2788F;
+  --plum:#8A63C9;
+  --paper:#FFF9F0;
+  --gold-soft:#F3E3AE;
+  --coral:#D94F4F;
+  --blue:#2E6FB7;
+  --violet:#7A4FB5;
+  --shadow-s:0 1px 2px rgba(6,40,28,.06),0 2px 8px rgba(6,40,28,.06);
+  --shadow-m:0 2px 6px rgba(6,40,28,.07),0 12px 30px rgba(6,40,28,.09);
+  --shadow-l:0 10px 40px rgba(6,40,28,.16);
+  --rad:18px;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif;
+  --sans:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+  margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);
+  -webkit-font-smoothing:antialiased;line-height:1.65;font-size:16.5px;
+}
+h1,h2,h3,h4{font-family:var(--serif),'Segoe UI Symbol','DejaVu Sans';font-weight:700;line-height:1.15;margin:0;letter-spacing:-.01em}
+a{color:var(--rg-600)}
+::selection{background:var(--rg-200)}
+
+/* ---------- top progress ---------- */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:300;
+  background:linear-gradient(90deg,var(--rg-500),var(--gold));transition:width .1s linear}
+
+/* ---------- layout ---------- */
+.shell{display:flex;min-height:100vh}
+aside{
+  position:sticky;top:0;align-self:flex-start;height:100vh;width:276px;flex:0 0 276px;
+  background:linear-gradient(170deg,var(--rg-900),var(--rg-800) 55%,var(--rg-700));
+  color:var(--rg-100);padding:26px 20px 24px;overflow-y:auto;z-index:200;
+}
+aside::-webkit-scrollbar{width:6px}
+aside::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+.brand-mark{width:40px;height:40px;flex:0 0 40px}
+.brand-txt{font-family:var(--serif);font-weight:900;font-size:1.08rem;color:#fff;line-height:1.1}
+.brand-sub{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--rg-300);margin-top:3px}
+.nav-label{font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rg-300);
+  margin:26px 0 10px;padding-left:4px;opacity:.9}
+nav a{
+  display:flex;gap:11px;align-items:flex-start;padding:9px 11px;border-radius:11px;
+  color:var(--rg-100);text-decoration:none;font-size:.875rem;font-weight:500;
+  transition:background .18s,color .18s,transform .18s;margin-bottom:3px;
+}
+nav a .n{font-family:var(--mono);font-size:.7rem;font-weight:600;color:var(--rg-300);
+  background:rgba(255,255,255,.08);border-radius:6px;padding:2px 6px;margin-top:1px;flex:0 0 auto}
+nav a:hover{background:rgba(255,255,255,.09);transform:translateX(2px)}
+nav a.active{background:var(--white);color:var(--rg-800);font-weight:600;
+  box-shadow:0 2px 10px rgba(4,25,15,.28)}
+nav a.active .n{background:var(--rg-100);color:var(--rg-700)}
+nav .sub{position:relative}
+nav .sub::before{content:'';position:absolute;left:-14px;top:6px;bottom:6px;width:2px;
+  background:rgba(255,255,255,.14);border-radius:1px}
+nav .sub a.active-sub{color:#fff;background:rgba(255,255,255,.16);font-weight:600}
+nav .sub a.active-sub::before{background:var(--gold);box-shadow:0 0 0 3px rgba(201,162,39,.22)}
+nav a,nav a .n{transition:background .18s,color .18s,transform .18s,box-shadow .18s}
+nav .sub{margin-left:34px}
+nav .sub a{font-size:.79rem;padding:6px 10px;color:var(--rg-200);font-weight:400}
+nav .sub a::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--rg-400);
+  flex:0 0 5px;margin-top:9px}
+.aside-foot{margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);
+  font-size:.72rem;color:var(--rg-300);line-height:1.5}
+
+main{flex:1;min-width:0}
+.wrap{max-width:1020px;margin:0 auto;padding:0 34px 90px}
+
+/* ---------- mobile top bar ---------- */
+#mobile-bar{display:none;position:sticky;top:0;z-index:250;background:var(--rg-800);color:#fff;
+  padding:10px 16px;align-items:center;gap:12px;box-shadow:var(--shadow-m)}
+#mobile-bar button{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:9px;
+  padding:7px 11px;font-size:1rem;cursor:pointer;line-height:1}
+#scrim{display:none;position:fixed;inset:0;background:rgba(4,25,15,.55);z-index:190;backdrop-filter:blur(2px)}
+
+/* ---------- full-screen cover ---------- */
+#cover{position:fixed;inset:0;z-index:500;overflow:hidden;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:40px 34px 120px;
+  background:radial-gradient(130% 100% at 78% 18%,#15724F 0%,#0B3D2E 46%,#06281C 100%);
+  color:#fff;transition:transform .85s cubic-bezier(.76,0,.24,1),opacity .6s ease .18s}
+#cover.gone{transform:translateY(-102%);opacity:0;pointer-events:none}
+#cover .cv-field{position:absolute;inset:0;width:100%;height:100%;opacity:.5}
+.cv-inner{position:relative;z-index:3;max-width:1020px;width:100%;
+  animation:rise .9s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-size:.7rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--sun);background:rgba(255,201,74,.14);
+  border:1px solid rgba(255,201,74,.45);border-radius:999px;padding:6px 14px;font-weight:600}
+#cover h1{font-size:clamp(2.4rem,6.4vw,4.6rem);font-weight:900;margin:22px 0 0;color:#fff;max-width:16ch}
+#cover h1 em{font-style:normal;color:var(--rg-300);position:relative;display:inline-block}
+#cover h1 em::after{content:'';position:absolute;left:-2%;right:-2%;bottom:.08em;height:.14em;
+  border-radius:99px;background:var(--sun);opacity:.75;transform:rotate(-.8deg)}
+#cover p.lede{font-size:1.1rem;max-width:60ch;color:var(--rg-100);margin:22px 0 0;font-weight:300}
+.hero-chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:30px}
+.chip{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;
+  padding:7px 15px;font-size:.8rem;font-weight:500;color:#fff;backdrop-filter:blur(4px)}
+.chip b{color:var(--sun);font-family:var(--mono);font-size:.74rem;margin-right:5px}
+
+.cv-doodles .dd{position:absolute;z-index:2;opacity:.9}
+.cv-doodles .d1{width:40px;top:11%;right:13%;animation:float1 7s ease-in-out infinite}
+.cv-doodles .d2{width:72px;bottom:9%;left:4%;animation:float2 9s ease-in-out infinite}
+.cv-doodles .d3{width:54px;top:31%;right:31%;animation:float1 8.5s ease-in-out infinite reverse}
+.cv-doodles .d4{width:56px;top:15%;left:5%;animation:float2 7.5s ease-in-out infinite}
+.cv-doodles .d5{width:34px;top:63%;right:25%;animation:float1 6s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-16px) rotate(8deg)}}
+@keyframes float2{0%,100%{transform:translateY(0) rotate(4deg)}50%{transform:translateY(14px) rotate(-6deg)}}
+.cv-mascot{position:absolute;right:6%;bottom:15%;width:160px;z-index:2;
+  animation:float2 6.5s ease-in-out infinite;filter:drop-shadow(0 8px 18px rgba(0,0,0,.28))}
+
+.cv-go{position:absolute;left:50%;bottom:46px;transform:translateX(-50%);z-index:4;
+  display:inline-flex;align-items:center;gap:11px;padding:15px 30px;border:0;cursor:pointer;
+  border-radius:999px;background:var(--sun);color:#2B2205;font-family:var(--sans);
+  font-size:1rem;font-weight:700;letter-spacing:.01em;
+  box-shadow:0 10px 0 #C79A18,0 18px 40px rgba(0,0,0,.34);transition:.16s}
+.cv-go:hover{background:#FFD873;transform:translateX(-50%) translateY(-2px);
+  box-shadow:0 12px 0 #C79A18,0 22px 46px rgba(0,0,0,.38)}
+.cv-go:active{transform:translateX(-50%) translateY(6px);box-shadow:0 4px 0 #C79A18,0 8px 18px rgba(0,0,0,.3)}
+.cv-go .cv-ar{width:20px;height:20px;animation:bob 1.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+.cv-hint{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:4;
+  font-size:.74rem;color:var(--rg-300);letter-spacing:.04em}
+.cv-hint kbd{font-family:var(--mono);background:rgba(255,255,255,.12);border-radius:5px;
+  padding:1px 6px;border:1px solid rgba(255,255,255,.2)}
+body.locked{overflow:hidden}
+@media (max-width:860px){
+  #cover{padding:30px 20px 130px;justify-content:flex-end;padding-bottom:150px}
+  .cv-mascot{width:96px;bottom:auto;top:7%;right:6%}
+  .cv-doodles .d3,.cv-doodles .d5{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .cv-doodles .dd,.cv-mascot,.cv-go .cv-ar{animation:none}
+  #cover{transition:none}
+}
+
+/* ---------- sections ---------- */
+section.sec{padding:66px 0 10px;scroll-margin-top:80px}
+.sec-head{display:flex;gap:18px;align-items:flex-start;margin-bottom:10px}
+.sec-num{font-family:var(--serif);font-weight:900;font-size:1.05rem;color:#fff;
+  background:linear-gradient(145deg,var(--rg-600),var(--rg-800));width:48px;height:48px;flex:0 0 48px;
+  border-radius:14px;display:grid;place-items:center;box-shadow:var(--shadow-m);letter-spacing:0}
+.sec-head h2{font-size:clamp(1.65rem,3.4vw,2.3rem);color:var(--rg-900)}
+.sec-head .kicker{font-size:.7rem;letter-spacing:.19em;text-transform:uppercase;color:var(--rg-500);
+  font-weight:700;margin-bottom:5px}
+.rule{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--rg-600),var(--rg-300) 40%,transparent);
+  margin:16px 0 26px}
+h3{font-size:1.28rem;color:var(--rg-800);margin:38px 0 12px;display:flex;align-items:center;gap:10px}
+h3::before{content:'';width:9px;height:9px;border-radius:3px;background:var(--gold);flex:0 0 9px;transform:rotate(45deg)}
+h4{font-size:1.02rem;color:var(--rg-700);margin:24px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:7px}
+li::marker{color:var(--rg-500);font-weight:600}
+strong{color:var(--rg-800)}
+
+/* ---------- cards & boxes ---------- */
+.card{background:var(--white);border:1px solid var(--rg-100);border-radius:var(--rad);
+  padding:24px;box-shadow:var(--shadow-s);margin:20px 0}
+.card.tint{background:var(--rg-050);border-color:var(--rg-200)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.formula{background:linear-gradient(135deg,var(--rg-900),var(--rg-700));color:#fff;border-radius:14px;
+  padding:20px 22px;margin:18px 0;box-shadow:var(--shadow-m);position:relative;overflow:hidden}
+.formula::after{content:'';position:absolute;right:-30px;top:-30px;width:130px;height:130px;
+  border:1px solid rgba(255,255,255,.1);border-radius:50%}
+.formula .flabel{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-soft);
+  font-weight:700;margin-bottom:10px}
+.formula .eq{font-family:var(--mono);font-size:1.12rem;line-height:2.05;color:#fff;letter-spacing:.01em}
+.formula .eq .hl{color:var(--rg-300)}
+.formula .note{font-size:.84rem;color:var(--rg-200);margin-top:10px;font-family:var(--sans)}
+.callout{border-left:4px solid var(--gold);background:#FFFBEF;border-radius:0 12px 12px 0;
+  padding:15px 18px;margin:18px 0;font-size:.94rem}
+.callout.warn{border-color:var(--coral);background:#FEF3F3}
+.callout.key{border-color:var(--rg-500);background:var(--rg-050)}
+.callout .tag{font-size:.66rem;letter-spacing:.17em;text-transform:uppercase;font-weight:700;
+  color:var(--rg-700);display:block;margin-bottom:4px}
+.callout.warn .tag{color:var(--coral)}
+.pill{display:inline-block;font-family:var(--mono);font-size:.78rem;background:var(--rg-050);
+  border:1px solid var(--rg-200);color:var(--rg-700);border-radius:7px;padding:1px 7px;font-weight:600}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.9rem}
+th{background:var(--rg-800);color:#fff;text-align:left;padding:10px 13px;font-weight:600;font-size:.78rem;
+  letter-spacing:.06em;text-transform:uppercase}
+th:first-child{border-radius:10px 0 0 0}th:last-child{border-radius:0 10px 0 0}
+td{padding:10px 13px;border-bottom:1px solid var(--rg-100)}
+tbody tr:nth-child(even){background:var(--rg-050)}
+td.mono,th.mono{font-family:var(--mono)}
+
+/* math */
+.m{font-family:var(--mono);font-size:.96em;color:var(--rg-700);font-weight:600}
+.vv,.hh{position:relative;display:inline-block;font-style:normal}
+.vv::after{content:'\2192';position:absolute;left:50%;top:-.78em;
+  transform:translateX(-50%) scaleX(1.25);font-size:.6em;line-height:1;font-weight:700}
+.hh::after{content:'^';position:absolute;left:50%;top:-.62em;
+  transform:translateX(-50%) scaleX(1.1);font-size:.78em;line-height:1;font-weight:700}
+.vec{font-weight:700;font-style:normal}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;
+  font-family:var(--mono);font-size:.82em;line-height:1.25;margin:0 3px}
+.frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}
+sup,sub{font-size:.7em}
+
+/* ---------- demo widget ---------- */
+.demo{border:1px solid var(--rg-200);border-radius:var(--rad);overflow:hidden;margin:22px 0;
+  background:var(--white);box-shadow:var(--shadow-m)}
+.demo-head{background:linear-gradient(100deg,var(--rg-800),var(--rg-600));color:#fff;
+  padding:13px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.demo-head .t{font-family:var(--serif);font-weight:700;font-size:1rem}
+.demo-head .hint{font-size:.74rem;color:var(--rg-200);margin-left:auto;display:flex;align-items:center;gap:6px}
+.demo-body{padding:18px 20px 20px;background:
+  radial-gradient(circle at 20% 0%,var(--rg-050),transparent 60%),var(--white)}
+canvas{display:block;width:100%;height:auto;border-radius:12px;background:#fff;
+  border:1px solid var(--rg-100);touch-action:none;cursor:crosshair}
+.readout{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.ro{background:var(--rg-050);border:1px solid var(--rg-200);border-radius:11px;padding:8px 13px;min-width:92px}
+.ro .k{font-size:.63rem;letter-spacing:.13em;text-transform:uppercase;color:var(--rg-600);font-weight:700}
+.ro .k i,.ctrl label i{font-style:normal;text-transform:none}
+.ro .v{font-family:var(--mono);font-size:1rem;font-weight:600;color:var(--rg-900);margin-top:2px}
+.ro.accent{background:#FFFBEF;border-color:var(--gold)}
+.ro.accent .k{color:#8A6D12}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.ctrl{display:flex;flex-direction:column;gap:3px;min-width:150px;flex:1}
+.ctrl label{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--rg-600);font-weight:700}
+.ctrl .row{display:flex;align-items:center;gap:8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;
+  background:var(--rg-200);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+  background:var(--rg-600);border:3px solid #fff;box-shadow:var(--shadow-s);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--rg-600);
+  border:3px solid #fff;cursor:pointer}
+input[type=number],select{font-family:var(--mono);font-size:.88rem;padding:6px 9px;border-radius:9px;
+  border:1px solid var(--rg-200);background:#fff;color:var(--ink);width:100%}
+input[type=number]:focus,select:focus{outline:2px solid var(--rg-300);border-color:var(--rg-500)}
+.val{font-family:var(--mono);font-size:.84rem;font-weight:600;color:var(--rg-700);min-width:48px;text-align:right}
+button.btn{background:var(--rg-700);color:#fff;border:0;border-radius:10px;padding:9px 16px;
+  font-family:var(--sans);font-size:.84rem;font-weight:600;cursor:pointer;transition:.18s;box-shadow:var(--shadow-s)}
+button.btn:hover{background:var(--rg-500);transform:translateY(-1px)}
+button.btn.ghost{background:#fff;color:var(--rg-700);border:1px solid var(--rg-300)}
+button.btn.ghost:hover{background:var(--rg-050)}
+button.btn.gold{background:var(--gold);color:#2B2205}
+button.btn.gold:hover{background:#DDB434}
+.toggle-row{display:flex;gap:7px;flex-wrap:wrap}
+.toggle{font-size:.76rem;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--rg-200);
+  background:#fff;color:var(--rg-700);cursor:pointer;transition:.16s}
+.toggle.on{background:var(--rg-700);color:#fff;border-color:var(--rg-700)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:var(--ink-soft)}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--rg-100);margin:26px 0 0;padding-bottom:0}
+.tab{background:transparent;border:0;border-bottom:3px solid transparent;padding:11px 15px;
+  font-family:var(--sans);font-size:.88rem;font-weight:600;color:var(--ink-soft);cursor:pointer;
+  border-radius:9px 9px 0 0;transition:.16s;margin-bottom:-2px}
+.tab:hover{background:var(--rg-050);color:var(--rg-700)}
+.tab.on{color:var(--rg-800);border-bottom-color:var(--rg-600);background:var(--rg-050)}
+.tab .tnum{font-family:var(--mono);font-size:.7rem;color:var(--rg-400);margin-right:6px}
+.panel{display:none;animation:fade .3s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* steps */
+.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0}
+.steps li{counter-increment:s;position:relative;padding:0 0 18px 46px;border-left:2px dashed var(--rg-200);
+  margin-left:14px}
+.steps li:last-child{border-left-color:transparent;padding-bottom:0}
+.steps li::before{content:counter(s);position:absolute;left:-15px;top:-2px;width:28px;height:28px;
+  border-radius:50%;background:var(--rg-600);color:#fff;font-family:var(--mono);font-size:.78rem;
+  font-weight:600;display:grid;place-items:center;box-shadow:0 0 0 4px #fff}
+.steps li b{display:block;color:var(--rg-800);margin-bottom:3px}
+.steps li .work{font-family:var(--mono);font-size:.86rem;background:var(--rg-050);border:1px solid var(--rg-100);
+  border-radius:9px;padding:9px 12px;margin-top:6px;display:block;overflow-x:auto;white-space:nowrap}
+
+/* comparison strip */
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin:20px 0}
+.vs .side{background:var(--rg-050);border:1px solid var(--rg-200);border-radius:14px;padding:16px}
+.vs .side h5{margin:0 0 8px;font-family:var(--serif);font-size:1rem;color:var(--rg-800)}
+.vs .mid{display:grid;place-items:center;font-family:var(--serif);font-weight:900;color:var(--rg-300);font-size:1.1rem}
+.vs ul{margin:0;padding-left:18px;font-size:.88rem}
+
+/* quiz */
+.quiz{background:linear-gradient(160deg,var(--rg-900),var(--rg-700));color:#fff;border-radius:22px;
+  padding:30px;margin:40px 0 10px;box-shadow:var(--shadow-l)}
+.quiz h3{color:#fff;margin-top:0}
+.quiz h3::before{background:var(--gold)}
+.q{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;
+  padding:16px 18px;margin-bottom:14px}
+.q .qt{font-weight:600;margin-bottom:11px;font-size:.95rem}
+.q .opts{display:flex;flex-direction:column;gap:7px}
+.q .opt{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:#fff;
+  border-radius:10px;padding:9px 13px;text-align:left;font-family:var(--sans);font-size:.88rem;
+  cursor:pointer;transition:.16s}
+.q .opt:hover{background:rgba(255,255,255,.15)}
+.q .opt.right{background:rgba(47,175,120,.45);border-color:var(--rg-300)}
+.q .opt.wrong{background:rgba(217,79,79,.35);border-color:#E58B8B}
+.q .fb{font-size:.84rem;color:var(--rg-200);margin-top:10px;display:none}
+.q .fb.show{display:block}
+
+
+/* ---------- section pager ---------- */
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:46px 0 8px;
+  padding-top:26px;border-top:2px dashed var(--rg-100)}
+.pager a{display:flex;flex-direction:column;gap:3px;text-decoration:none;padding:16px 20px;
+  border:1px solid var(--rg-200);border-radius:16px;background:var(--white);
+  box-shadow:var(--shadow-s);transition:.2s;position:relative;overflow:hidden}
+.pager a::before{content:'';position:absolute;inset:0;background:linear-gradient(100deg,var(--rg-800),var(--rg-600));
+  opacity:0;transition:opacity .22s}
+.pager a>*{position:relative;z-index:1;transition:color .22s}
+.pager a:hover{transform:translateY(-3px);box-shadow:var(--shadow-m);border-color:var(--rg-600)}
+.pager a:hover::before{opacity:1}
+.pager a:hover .pk,.pager a:hover .pt{color:#fff}
+.pager .pk{font-size:.64rem;letter-spacing:.19em;text-transform:uppercase;color:var(--rg-500);font-weight:700}
+.pager .pt{font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--rg-900);line-height:1.25}
+.pager a.next{text-align:right}
+.pager a.disabled{visibility:hidden}
+
+/* ---------- floating bottom bar ---------- */
+#dock{position:fixed;left:50%;bottom:18px;transform:translate(-50%,130%);z-index:260;
+  display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:999px;
+  background:rgba(6,40,28,.93);backdrop-filter:blur(10px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 10px 36px rgba(4,25,15,.4);
+  transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s;opacity:0;max-width:calc(100vw - 24px)}
+#dock.show{transform:translate(-50%,0);opacity:1}
+#dock button{background:transparent;border:0;cursor:pointer;color:var(--rg-100);
+  font-family:var(--sans);border-radius:999px;transition:.18s;line-height:1}
+#dock .nv{width:34px;height:34px;display:grid;place-items:center;font-size:1.05rem;
+  background:rgba(255,255,255,.1)}
+#dock .nv:hover{background:var(--rg-500);color:#fff}
+#dock .nv[disabled]{opacity:.28;cursor:default}
+#dock .nv[disabled]:hover{background:rgba(255,255,255,.1);color:var(--rg-100)}
+#dock .dots{display:flex;gap:3px;align-items:center;padding:0 4px;overflow-x:auto;
+  scrollbar-width:none}
+#dock .dots::-webkit-scrollbar{display:none}
+#dock .dt{display:flex;align-items:center;gap:7px;padding:7px 12px;font-size:.78rem;
+  font-weight:600;white-space:nowrap;color:var(--rg-200)}
+#dock .dt .num{font-family:var(--mono);font-size:.68rem;color:var(--rg-300)}
+#dock .dt .nm{display:none}
+#dock .dt:hover{background:rgba(255,255,255,.12);color:#fff}
+#dock .dt.on{background:var(--white);color:var(--rg-800)}
+#dock .dt.on .num{color:var(--rg-600)}
+#dock .dt.on .nm{display:inline}
+#dock .sep{width:1px;height:20px;background:rgba(255,255,255,.16);margin:0 2px}
+#dock .top{width:34px;height:34px;display:grid;place-items:center;font-size:.95rem;
+  background:var(--gold);color:#2B2205;font-weight:700}
+#dock .top:hover{background:#DDB434}
+@media (max-width:860px){
+  #dock{bottom:12px;gap:4px;padding:6px}
+  #dock .dt{padding:7px 9px;font-size:.74rem}
+  #dock .dt.on .nm{display:none}
+  .pager{grid-template-columns:1fr}
+  .pager a.next{text-align:left}
+}
+
+/* ---------- playful accents ---------- */
+.sec{--ac:var(--rg-600);--ac-soft:var(--rg-050)}
+#s1{--ac:#2BA69E;--ac-soft:#E6F7F5}
+#s2{--ac:#F08A3C;--ac-soft:#FFF1E4}
+#s3{--ac:#F2788F;--ac-soft:#FFEDF1}
+#s4{--ac:#8A63C9;--ac-soft:#F2ECFC}
+#s5{--ac:#4FB3E8;--ac-soft:#E8F5FD}
+.sec-num{background:var(--ac);box-shadow:0 5px 0 rgba(6,40,28,.18),var(--shadow-m);position:relative}
+.sec-num::after{content:'';position:absolute;inset:0;border-radius:14px;
+  background:linear-gradient(160deg,rgba(255,255,255,.3),transparent 60%)}
+.sec-head .kicker{color:var(--ac)}
+.rule{background:linear-gradient(90deg,var(--ac),var(--ac) 12%,var(--rg-200) 45%,transparent)}
+h3::before{background:var(--ac)}
+.sec-illo{margin-left:auto;width:176px;flex:0 0 176px;align-self:center}
+.sec-illo svg{width:100%;height:auto;overflow:visible}
+.sec-head{justify-content:flex-start}
+
+/* marker-pen highlight */
+.mk{background:linear-gradient(103deg,rgba(255,201,74,0) .8%,rgba(255,201,74,.62) 2.2%,
+  rgba(255,201,74,.55) 96%,rgba(255,201,74,0) 98.5%);padding:0 3px;border-radius:3px}
+.mk.b{background:linear-gradient(103deg,rgba(79,179,232,0) .8%,rgba(79,179,232,.45) 2.2%,
+  rgba(79,179,232,.4) 96%,rgba(79,179,232,0) 98.5%)}
+
+/* sticky-note "fun" card */
+.fun{position:relative;border-radius:22px;padding:22px 24px;margin:24px 0;
+  background:var(--paper);border:2.5px solid var(--fc,#F08A3C);
+  box-shadow:6px 7px 0 rgba(10,40,28,.1);transition:transform .25s}
+.fun:hover{transform:rotate(-.5deg) translateY(-2px)}
+.fun .tagline{display:inline-flex;align-items:center;gap:7px;font-size:.66rem;font-weight:800;
+  letter-spacing:.17em;text-transform:uppercase;color:#fff;background:var(--fc,#F08A3C);
+  border-radius:999px;padding:5px 13px;margin-bottom:12px}
+.fun h4{margin:0 0 8px;color:#243A31;font-size:1.18rem}
+.fun p{color:#3A4A42;margin-bottom:10px}
+.fun .scene{width:100%;max-width:640px;height:auto;display:block;margin:12px auto 4px;overflow:visible}
+.fun .pills{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.fun .pill2{font-family:var(--mono);font-size:.8rem;font-weight:600;background:#fff;
+  border:2px solid var(--fc,#F08A3C);color:#2B3B33;border-radius:999px;padding:5px 13px}
+.fun.blue{--fc:#4FB3E8}.fun.teal{--fc:#2BA69E}.fun.plum{--fc:#8A63C9}.fun.pink{--fc:#F2788F}
+
+/* little doodle star before some headings */
+.spark{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-left:4px}
+
+/* quiz mascot */
+.quiz-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.quiz-top svg{width:92px;flex:0 0 92px}
+@media (max-width:760px){.sec-illo{display:none}.fun{padding:18px}}
+
+footer{background:var(--rg-950);color:var(--rg-200);padding:40px 34px;font-size:.84rem}
+footer .inner{max-width:1020px;margin:0 auto;display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+footer b{color:#fff;font-family:var(--serif)}
+
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:980px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .vs{grid-template-columns:1fr}
+  .vs .mid{padding:4px 0}
+}
+@media (max-width:860px){
+  #mobile-bar{display:flex}
+  aside{position:fixed;left:0;top:0;transform:translateX(-100%);transition:transform .28s ease;box-shadow:var(--shadow-l)}
+  aside.open{transform:none}
+  .wrap{padding:0 18px 70px}
+  .hero{padding:44px 18px 52px}
+  body{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="mobile-bar">
+  <button id="menuBtn" aria-label="Open navigation">&#9776;</button>
+  <div style="font-family:var(--serif);font-weight:700">Vector Operations</div>
+</div>
+<div id="scrim"></div>
+
+<div id="dock" role="navigation" aria-label="Section navigation"></div>
+<div id="cover">
+  <svg class="cv-field" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <marker id="hm" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#6BCC9F"/></marker>
+      <marker id="hmg" markerWidth="7" markerHeight="7" refX="5.5" refY="3" orient="auto">
+        <path d="M0,0 L6,3 L0,6 Z" fill="#C9A227"/></marker>
+      <pattern id="hgrid" width="60" height="60" patternUnits="userSpaceOnUse">
+        <path d="M60 0 H0 V60" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/></pattern>
+    </defs>
+    <rect width="1200" height="800" fill="url(#hgrid)"/>
+    <g id="heroField" stroke="#6BCC9F" stroke-width="2" marker-end="url(#hm)" opacity=".5"></g>
+  </svg>
+
+  <!-- playful floating doodles -->
+  <div class="cv-doodles" aria-hidden="true">
+    <svg class="dd d1" viewBox="0 0 40 40"><path d="M20 3l4.6 10.4L36 15l-8 7.8 2 11.2-10-5.4-10 5.4 2-11.2-8-7.8 11.4-1.6z"
+      fill="none" stroke="#FFC94A" stroke-width="2.6" stroke-linejoin="round"/></svg>
+    <svg class="dd d2" viewBox="0 0 60 40"><path d="M3 30c8-22 16 14 24-6s16 10 30-10"
+      fill="none" stroke="#4FB3E8" stroke-width="3.4" stroke-linecap="round"/></svg>
+    <svg class="dd d3" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" fill="none"
+      stroke="#F08A3C" stroke-width="3" stroke-dasharray="7 7"/></svg>
+    <svg class="dd d4" viewBox="0 0 50 50"><path d="M6 44L40 10" stroke="#F2788F" stroke-width="4"
+      stroke-linecap="round"/><path d="M40 10l-13 1.5M40 10l-1.5 13" stroke="#F2788F" stroke-width="4"
+      stroke-linecap="round"/></svg>
+    <svg class="dd d5" viewBox="0 0 40 40"><path d="M20 4l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"
+      fill="#2BA69E" opacity=".85"/></svg>
+  </div>
+
+  <div class="cv-inner">
+    <span class="eyebrow">&#9654; Physics &amp; Engineering Mathematics</span>
+    <h1>Vectors, <em>drawn</em> and <em>solved</em>.</h1>
+    <p class="lede">A complete, interactive reference for the vectors unit &mdash; from drawing a single
+      arrow correctly, through four separate ways of adding vectors, to dot products, cross products and
+      three&#8209;dimensional space. Read the theory, then pull the diagrams apart with your own hands.</p>
+    <div class="hero-chips">
+      <span class="chip"><b>5</b>Sections</span>
+      <span class="chip"><b>11</b>Live diagrams</span>
+      <span class="chip"><b>4</b>Addition methods</span>
+      <span class="chip"><b>3D</b>Rotatable space</span>
+      <span class="chip"><b>8</b>Worked examples</span>
+    </div>
+  </div>
+
+  <!-- mascot -->
+  <svg class="cv-mascot" viewBox="0 0 170 150" aria-hidden="true">
+    <path d="M22 126 L128 32" stroke="#FFC94A" stroke-width="15" stroke-linecap="round"/>
+    <path d="M128 32 l-34 3 M128 32 l-3 34" stroke="#FFC94A" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="70" cy="80" r="30" fill="#FFF3D0" stroke="#C79A18" stroke-width="4"/>
+    <circle cx="60" cy="74" r="6.4" fill="#06281C"/>
+    <circle cx="82" cy="74" r="6.4" fill="#06281C"/>
+    <circle cx="62" cy="72" r="2.2" fill="#fff"/>
+    <circle cx="84" cy="72" r="2.2" fill="#fff"/>
+    <path d="M58 90 q12 11 24 0" stroke="#06281C" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <circle cx="48" cy="88" r="5" fill="#F2788F" opacity=".55"/>
+    <circle cx="94" cy="88" r="5" fill="#F2788F" opacity=".55"/>
+  </svg>
+
+  <button id="cv-go" class="cv-go">
+    <span>Continue Guide</span>
+    <svg viewBox="0 0 24 24" class="cv-ar"><path d="M12 4v15M5 13l7 7 7-7" fill="none"
+      stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <div class="cv-hint">or scroll &bull; press <kbd>&#8595;</kbd></div>
+</div>
+
+<div class="shell">
+<aside id="sidebar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 48 48" fill="none">
+      <rect width="48" height="48" rx="12" fill="#ffffff" opacity=".08"/>
+      <path d="M9 39 L33 15" stroke="#6BCC9F" stroke-width="3" stroke-linecap="round"/>
+      <path d="M33 15 l-9 1.5 M33 15 l-1.5 9" stroke="#6BCC9F" stroke-width="3" stroke-linecap="round"/>
+      <path d="M9 39 L9 20" stroke="#C9A227" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3"/>
+      <path d="M9 39 L30 39" stroke="#C9A227" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3"/>
+      <circle cx="9" cy="39" r="3" fill="#fff"/>
+    </svg>
+    <div>
+      <div class="brand-txt">Vector<br>Operations</div>
+      <div class="brand-sub">Visual Guide</div>
+    </div>
+  </div>
+
+  <div class="nav-label">Contents</div>
+  <nav id="nav">
+    <a href="#s1"><span class="n">01</span><span>Representation &amp; Direction</span></a>
+    <a href="#s2"><span class="n">02</span><span>Vector Addition</span></a>
+    <div class="sub">
+      <a href="#s2a">Parallelogram method</a>
+      <a href="#s2b">Polygon method</a>
+      <a href="#s2c">Sine &amp; cosine laws</a>
+      <a href="#s2d">Component method</a>
+    </div>
+    <a href="#s3"><span class="n">03</span><span>Vector Subtraction</span></a>
+    <a href="#s4"><span class="n">04</span><span>Vector Multiplication</span></a>
+    <div class="sub">
+      <a href="#s4a">Vector &times; scalar</a>
+      <a href="#s4b">Dot (scalar) product</a>
+      <a href="#s4c">Cross (vector) product</a>
+    </div>
+    <a href="#s5"><span class="n">05</span><span>Vectors in Space</span></a>
+    <a href="#quiz"><span class="n">&#10003;</span><span>Check Yourself</span></a>
+  </nav>
+  <div class="aside-foot">
+    Every diagram is live &mdash; drag the arrowheads, move the sliders, and watch the numbers follow.
+  </div>
+</aside>
+
+<main id="top">
+
+<div class="wrap">
+
+<!-- ================= SECTION 1 ================= -->
+<section class="sec" id="s1">
+  <div class="sec-head">
+    <div class="sec-num">01</div>
+    <div>
+      <div class="kicker">Section One</div>
+      <h2>Vector Representation &amp; Direction</h2>
+    </div>
+    <div class="sec-illo"><svg viewBox="0 0 180 120">
+  <circle cx="72" cy="60" r="44" fill="#E6F7F5" stroke="#2BA69E" stroke-width="3"/>
+  <circle cx="72" cy="60" r="33" fill="none" stroke="#9FDCD7" stroke-width="2" stroke-dasharray="4 5"/>
+  <g stroke="#2BA69E" stroke-width="3" stroke-linecap="round">
+    <path d="M72 12v9M72 99v9M20 60h9M115 60h9"/></g>
+  <text x="72" y="10" font-size="11" font-weight="700" fill="#17776F" text-anchor="middle"
+    font-family="monospace">N</text>
+  <path d="M72 60 L104 33" stroke="#F08A3C" stroke-width="6" stroke-linecap="round"/>
+  <path d="M104 33 l-12 1.5 M104 33 l-1.5 12" stroke="#F08A3C" stroke-width="6" stroke-linecap="round"/>
+  <path d="M96 60 A24 24 0 0 0 88 43" fill="none" stroke="#FFC94A" stroke-width="3"/>
+  <text x="112" y="68" font-size="12" font-weight="700" fill="#C79A18" font-family="monospace">&#952;</text>
+  <circle cx="72" cy="60" r="5" fill="#0B3D2E"/>
+  <path d="M146 20l2.6 6 6 2.6-6 2.6-2.6 6-2.6-6-6-2.6 6-2.6z" fill="#FFC94A"/>
+  <path d="M150 95c5-9 9 6 14-3" stroke="#4FB3E8" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg></div>
+  </div>
+  <div class="rule"></div>
+
+  <p>Some quantities are completely described by a single number and a unit: a mass of 4&nbsp;kg, a
+    temperature of 31&nbsp;&deg;C, a time of 12&nbsp;s. These are <strong>scalars</strong>. Other quantities
+    are incomplete until you also say <em>which way</em>: a 5&nbsp;N push, a 60&nbsp;km/h velocity, a
+    displacement of 3&nbsp;m. These are <strong>vectors</strong>, and the whole unit exists because
+    direction refuses to obey ordinary arithmetic. Walk 3&nbsp;m east then 4&nbsp;m north and you have
+    travelled 7&nbsp;m, but you are only 5&nbsp;m from where you started.</p>
+
+  <div class="vs">
+    <div class="side">
+      <h5>Scalar</h5>
+      <ul>
+        <li>Magnitude only</li>
+        <li>Added with ordinary arithmetic</li>
+        <li>Written in plain italics: <span class="m">m</span>, <span class="m">t</span>, <span class="m">T</span></li>
+        <li>Mass, time, speed, distance, energy, temperature, density, work</li>
+      </ul>
+    </div>
+    <div class="mid">vs</div>
+    <div class="side">
+      <h5>Vector</h5>
+      <ul>
+        <li>Magnitude <em>and</em> direction</li>
+        <li>Added geometrically (tip&#8209;to&#8209;tail)</li>
+        <li>Written bold or arrowed: <b class="vv">A</b>, <b>A</b></li>
+        <li>Force, velocity, displacement, acceleration, momentum, torque, electric field</li>
+      </ul>
+    </div>
+  </div>
+
+
+  <div class="fun teal">
+    <span class="tagline">&#9873; Try it on paper</span>
+    <h4>Why 3 + 4 can equal 5</h4>
+    <p>Walk three blocks east, then four blocks north. Your <strong>distance travelled</strong> is
+      7 blocks &mdash; that is a scalar, and it just adds up. Your <strong>displacement</strong> is the
+      straight arrow from start to finish, and it is only <span class="mk">5 blocks</span>, pointing
+      53&deg; north of east. Same journey, two completely different answers.</p>
+    <svg class="scene" viewBox="0 0 560 210">
+      <rect x="0" y="0" width="560" height="210" rx="16" fill="#F2FAF7"/>
+      <g stroke="#D9EDE4" stroke-width="2">
+        <path d="M40 30v160M130 30v160M220 30v160M310 30v160M400 30v160M490 30v160"/>
+        <path d="M40 30h450M40 70h450M40 110h450M40 150h450M40 190h450"/>
+      </g>
+      <path d="M130 170 L310 170" stroke="#2BA69E" stroke-width="9" stroke-linecap="round"/>
+      <path d="M310 170 l-18 -9 M310 170 l-18 9" stroke="#2BA69E" stroke-width="9" stroke-linecap="round"/>
+      <text x="205" y="196" font-size="15" font-weight="700" fill="#17776F"
+        font-family="monospace" text-anchor="middle">3 east</text>
+      <path d="M310 170 L310 50" stroke="#4FB3E8" stroke-width="9" stroke-linecap="round"/>
+      <path d="M310 50 l-9 18 M310 50 l9 18" stroke="#4FB3E8" stroke-width="9" stroke-linecap="round"/>
+      <text x="330" y="112" font-size="15" font-weight="700" fill="#2B7FB0" font-family="monospace">4 north</text>
+      <path d="M130 170 L310 50" stroke="#F08A3C" stroke-width="7" stroke-linecap="round"
+        stroke-dasharray="14 9"/>
+      <path d="M310 50 l-20 1 M310 50 l-1 20" stroke="#F08A3C" stroke-width="7" stroke-linecap="round"/>
+      <text x="186" y="104" font-size="15" font-weight="700" fill="#C2690F"
+        font-family="monospace" transform="rotate(-33 186 104)">5 blocks</text>
+      <circle cx="130" cy="170" r="8" fill="#0B3D2E"/>
+      <circle cx="310" cy="50" r="8" fill="#0B3D2E"/>
+      <text x="130" y="206" font-size="13" font-weight="700" fill="#0B3D2E" font-family="monospace" text-anchor="middle">start</text>
+      <text x="326" y="44" font-size="13" font-weight="700" fill="#0B3D2E" font-family="monospace">end</text>
+    </svg>
+    <div class="pills"><span class="pill2">distance = 7 blocks</span>
+      <span class="pill2">|displacement| = 5 blocks</span>
+      <span class="pill2">&#952; = 53.1&deg;</span></div>
+  </div>
+
+  <h3>How a vector is drawn</h3>
+  <p>A vector is drawn as a directed line segment &mdash; an arrow. Four features carry all of its meaning:</p>
+  <div class="grid2">
+    <div class="card tint">
+      <h4 style="margin-top:0">The four parts of an arrow</h4>
+      <ol style="margin-bottom:0">
+        <li><strong>Tail</strong> (initial point) &mdash; where the vector acts from.</li>
+        <li><strong>Head / tip</strong> (terminal point) &mdash; the arrowhead, which fixes the direction.</li>
+        <li><strong>Length</strong> &mdash; drawn to a stated <em>scale</em>, and proportional to the magnitude.</li>
+        <li><strong>Line of action</strong> &mdash; the straight line the arrow lies along, giving its angle.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Notation you will meet</h4>
+      <table style="margin:0">
+        <tbody>
+          <tr><td class="mono"><span class="vv">A</span></td><td>the vector itself</td></tr>
+          <tr><td class="mono">|<span class="vv">A</span>| or A</td><td>its magnitude (always &ge; 0)</td></tr>
+          <tr><td class="mono">&Acirc;</td><td>unit vector: direction only, length 1</td></tr>
+          <tr><td class="mono"><span class="vv">A</span> = &lang;A<sub>x</sub>, A<sub>y</sub>&rang;</td><td>component form</td></tr>
+          <tr><td class="mono"><span class="vv">A</span> = A<sub>x</sub>&icirc; + A<sub>y</sub>&jcirc;</td><td>unit&#8209;vector form</td></tr>
+          <tr><td class="mono">&minus;<span class="vv">A</span></td><td>same length, reversed direction</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="tag">Scale matters</span>
+    A graphical answer is only as good as its scale statement. Write it on the diagram
+    &mdash; for example <span class="pill">1 cm = 10 N</span> &mdash; then a 4.5&nbsp;cm arrow is unambiguously 45&nbsp;N.
+  </div>
+
+  <h3>Describing direction &mdash; four conventions</h3>
+  <p>The same arrow can be described in several equivalent ways. Fluency means being able to convert
+    between them without thinking twice.</p>
+
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">1. Standard position angle (&theta;)</h4>
+      <p style="margin:0">Measured <strong>counter&#8209;clockwise from the +x axis</strong>, from 0&deg; to 360&deg;.
+      This is the convention used by every formula in this guide.</p>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">2. Compass / navigational bearing</h4>
+      <p style="margin:0">Measured <strong>clockwise from north</strong>, written with three digits:
+      <span class="pill">040&deg;</span>, <span class="pill">215&deg;</span>. Common in navigation problems.</p>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">3. Quadrant bearing</h4>
+      <p style="margin:0">An acute angle from the nearer north&ndash;south line:
+      <span class="pill">N 40&deg; E</span>, <span class="pill">S 35&deg; W</span>. Read it as
+      &ldquo;start facing north, swing 40&deg; toward east&rdquo;.</p>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">4. &ldquo;x&deg; above / below the horizontal&rdquo;</h4>
+      <p style="margin:0">An acute angle plus a word: <span class="pill">30&deg; above the horizontal, to the left</span>.
+      Informal but very common in mechanics texts.</p>
+    </div>
+  </div>
+
+  <div class="demo" id="demo-rep">
+    <div class="demo-head">
+      <span class="t">&#9679; Live: the anatomy of one vector</span>
+      <span class="hint">Drag the arrowhead &bull; or use the sliders</span>
+    </div>
+    <div class="demo-body">
+      <canvas id="cv-rep" width="880" height="470"></canvas>
+      <div class="controls">
+        <div class="ctrl"><label>Magnitude</label><div class="row">
+          <input type="range" id="rep-mag" min="1" max="9.5" step="0.1" value="6.4">
+          <span class="val" id="rep-mag-v">6.4</span></div></div>
+        <div class="ctrl"><label>Angle <i>&theta;</i> (&deg;)</label><div class="row">
+          <input type="range" id="rep-ang" min="0" max="360" step="1" value="38">
+          <span class="val" id="rep-ang-v">38&deg;</span></div></div>
+        <div class="toggle-row">
+          <button class="toggle on" data-t="comp">Components</button>
+          <button class="toggle on" data-t="arc">Angle arc</button>
+          <button class="toggle" data-t="unit">Unit vector</button>
+          <button class="toggle" data-t="neg">Show &minus;<span class="vv">A</span></button>
+        </div>
+      </div>
+      <div class="readout">
+        <div class="ro accent"><div class="k">Magnitude |<span class="vv">A</span>|</div><div class="v" id="ro-mag">6.4</div></div>
+        <div class="ro"><div class="k">A<sub>x</sub></div><div class="v" id="ro-ax">5.04</div></div>
+        <div class="ro"><div class="k">A<sub>y</sub></div><div class="v" id="ro-ay">3.94</div></div>
+        <div class="ro"><div class="k"><i>&theta;</i> std.</div><div class="v" id="ro-th">38.0&deg;</div></div>
+        <div class="ro"><div class="k">Quadrant</div><div class="v" id="ro-quad">I</div></div>
+        <div class="ro"><div class="k">Bearing</div><div class="v" id="ro-bear">052&deg;</div></div>
+        <div class="ro"><div class="k">Quadrant brg.</div><div class="v" id="ro-qb">N52&deg;E</div></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#15724F"></i>Vector <span class="vv">A</span></span>
+        <span><i style="background:#C9A227"></i>Components</span>
+        <span><i style="background:#D94F4F"></i>&minus;<span class="vv">A</span></span>
+        <span><i style="background:#2E6FB7"></i>Unit vector &Acirc;</span>
+      </div>
+    </div>
+  </div>
+
+  <h3>Magnitude and direction from components</h3>
+  <div class="formula">
+    <div class="flabel">Components &rarr; magnitude &amp; direction</div>
+    <div class="eq">
+      |<span class="vv">A</span>| = &radic;( A<sub>x</sub><sup>2</sup> + A<sub>y</sub><sup>2</sup> )<br>
+      &theta;<sub>ref</sub> = tan<sup>&minus;1</sup> | A<sub>y</sub> / A<sub>x</sub> |<span class="hl">&nbsp;&nbsp;&larr; always the acute reference angle</span>
+    </div>
+    <div class="note">Then place &theta; in the correct quadrant from the <em>signs</em> of the components.</div>
+  </div>
+  <div class="formula">
+    <div class="flabel">Magnitude &amp; direction &rarr; components</div>
+    <div class="eq">
+      A<sub>x</sub> = |<span class="vv">A</span>| cos &theta;<br>
+      A<sub>y</sub> = |<span class="vv">A</span>| sin &theta;<span class="hl">&nbsp;&nbsp;&larr; &theta; measured from +x, counter-clockwise</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card tint">
+      <h4 style="margin-top:0">Placing &theta; by quadrant</h4>
+      <table style="margin:0">
+        <thead><tr><th>Quadrant</th><th>Signs</th><th>&theta; from &theta;<sub>ref</sub></th></tr></thead>
+        <tbody>
+          <tr><td>I</td><td class="mono">(+, +)</td><td class="mono">&theta;<sub>ref</sub></td></tr>
+          <tr><td>II</td><td class="mono">(&minus;, +)</td><td class="mono">180&deg; &minus; &theta;<sub>ref</sub></td></tr>
+          <tr><td>III</td><td class="mono">(&minus;, &minus;)</td><td class="mono">180&deg; + &theta;<sub>ref</sub></td></tr>
+          <tr><td>IV</td><td class="mono">(+, &minus;)</td><td class="mono">360&deg; &minus; &theta;<sub>ref</sub></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">The unit vector</h4>
+      <p>Dividing a vector by its own magnitude strips away the size and keeps only the direction:</p>
+      <div class="formula" style="margin:12px 0 10px">
+        <div class="eq" style="font-size:1rem">&Acirc; = <span class="vv">A</span> / |<span class="vv">A</span>| = &lang; A<sub>x</sub>/|<span class="vv">A</span>| , A<sub>y</sub>/|<span class="vv">A</span>| &rang;</div>
+      </div>
+      <p style="margin:0">For <span class="m"><span class="vv">A</span> = &lang;3, 4&rang;</span>, <span class="m">|<span class="vv">A</span>| = 5</span>,
+      so <span class="m">&Acirc; = &lang;0.6, 0.8&rang;</span> &mdash; and
+      <span class="m">0.6<sup>2</sup> + 0.8<sup>2</sup> = 1</span>. ✓</p>
+    </div>
+  </div>
+
+  <h3>Special relationships between vectors</h3>
+  <div class="grid3">
+    <div class="card" style="margin:0"><h4 style="margin-top:0">Equal vectors</h4>
+      <p style="margin:0;font-size:.92rem">Same magnitude <em>and</em> same direction. Position is irrelevant &mdash;
+      a vector may be slid anywhere in the plane (it is a <em>free vector</em>).</p></div>
+    <div class="card" style="margin:0"><h4 style="margin-top:0">Negative vectors</h4>
+      <p style="margin:0;font-size:.92rem">Same magnitude, opposite direction:
+      <span class="m">&minus;<span class="vv">A</span></span> has angle <span class="m">&theta; + 180&deg;</span>. The engine of subtraction.</p></div>
+    <div class="card" style="margin:0"><h4 style="margin-top:0">Collinear / parallel</h4>
+      <p style="margin:0;font-size:.92rem">Same line of action. Parallel vectors add like scalars;
+      antiparallel ones subtract.</p></div>
+    <div class="card" style="margin:0"><h4 style="margin-top:0">Coplanar vectors</h4>
+      <p style="margin:0;font-size:.92rem">All lying in one plane. Any two intersecting vectors are
+      automatically coplanar.</p></div>
+    <div class="card" style="margin:0"><h4 style="margin-top:0">Unit vector</h4>
+      <p style="margin:0;font-size:.92rem">Magnitude exactly 1. The axis unit vectors are
+      <span class="m">&icirc;, &jcirc;, <span class="hh">k</span></span>.</p></div>
+    <div class="card" style="margin:0"><h4 style="margin-top:0">Null (zero) vector</h4>
+      <p style="margin:0;font-size:.92rem">Magnitude 0, direction undefined. Written
+      <span class="m"><span class="vv">0</span></span>. What you get from <span class="m"><span class="vv">A</span> &minus; <span class="vv">A</span></span>.</p></div>
+  </div>
+
+  <div class="callout warn">
+    <span class="tag">Common slip</span>
+    <span class="m">tan<sup>&minus;1</sup></span> on a calculator only ever returns an angle between
+    &minus;90&deg; and +90&deg;. For <span class="m">&lang;&minus;3, &minus;4&rang;</span> it answers 53.1&deg;,
+    which points into quadrant I &mdash; the wrong way entirely. Always sketch first, then fix the quadrant.
+  </div>
+</section>
+
+<!-- ================= SECTION 2 ================= -->
+<section class="sec" id="s2">
+  <div class="sec-head">
+    <div class="sec-num">02</div>
+    <div>
+      <div class="kicker">Section Two</div>
+      <h2>Vector Addition</h2>
+    </div>
+    <div class="sec-illo"><svg viewBox="0 0 180 120">
+  <path d="M30 70h120" stroke="#C9A98A" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <circle cx="34" cy="56" r="13" fill="#F08A3C"/><circle cx="30" cy="53" r="2.4" fill="#fff"/>
+  <circle cx="39" cy="53" r="2.4" fill="#fff"/>
+  <path d="M30 60q4 4 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <circle cx="146" cy="56" r="13" fill="#4FB3E8"/><circle cx="142" cy="53" r="2.4" fill="#fff"/>
+  <circle cx="151" cy="53" r="2.4" fill="#fff"/>
+  <path d="M142 60q4 4 8 0" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M78 90 L34 90" stroke="#F08A3C" stroke-width="5" stroke-linecap="round"/>
+  <path d="M34 90 l11 -5 M34 90 l11 5" stroke="#F08A3C" stroke-width="5" stroke-linecap="round"/>
+  <path d="M102 90 L156 90" stroke="#4FB3E8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M156 90 l-12 -6 M156 90 l-12 6" stroke="#4FB3E8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M90 26 L126 26" stroke="#FFC94A" stroke-width="6" stroke-linecap="round"/>
+  <path d="M126 26 l-11 -6 M126 26 l-11 6" stroke="#FFC94A" stroke-width="6" stroke-linecap="round"/>
+  <text x="80" y="20" font-size="11" font-weight="700" fill="#C79A18" font-family="monospace"
+    text-anchor="end">R</text>
+</svg></div>
+  </div>
+  <div class="rule"></div>
+
+  <p>The sum of two or more vectors is called the <strong>resultant</strong>, <span class="m"><span class="vv">R</span></span>:
+    the single vector that would produce exactly the same effect as all of them acting together.
+    There are two families of technique. <strong>Graphical</strong> methods draw the vectors to scale and
+    measure the answer &mdash; fast, intuitive, limited by the sharpness of your pencil.
+    <strong>Analytical</strong> methods compute the answer with trigonometry &mdash; exact, and the only
+    practical route once you have more than three vectors.</p>
+
+  <div class="formula">
+    <div class="flabel">Properties of vector addition</div>
+    <div class="eq">
+      <span class="vv">A</span> + <span class="vv">B</span> = <span class="vv">B</span> + <span class="vv">A</span><span class="hl">&nbsp;&nbsp;commutative</span><br>
+      (<span class="vv">A</span> + <span class="vv">B</span>) + <span class="vv">C</span> = <span class="vv">A</span> + (<span class="vv">B</span> + <span class="vv">C</span>)<span class="hl">&nbsp;&nbsp;associative</span><br>
+      <span class="vv">A</span> + <span class="vv">0</span> = <span class="vv">A</span><span class="hl">&nbsp;&nbsp;identity</span><br>
+      <span class="vv">A</span> + (&minus;<span class="vv">A</span>) = <span class="vv">0</span><span class="hl">&nbsp;&nbsp;inverse</span>
+    </div>
+    <div class="note">Because addition commutes, the order in which you chain vectors tip&#8209;to&#8209;tail never
+      changes the resultant &mdash; only the shape of the path.</div>
+  </div>
+
+  <div class="callout key">
+    <span class="tag">The range of a resultant</span>
+    For two vectors of magnitudes <span class="m">A</span> and <span class="m">B</span>, the resultant can
+    never be smaller than <span class="m">|A &minus; B|</span> (antiparallel, &theta;&nbsp;=&nbsp;180&deg;)
+    nor larger than <span class="m">A + B</span> (parallel, &theta;&nbsp;=&nbsp;0&deg;). Use this as a
+    sanity check on every answer you get.
+  </div>
+
+
+  <div class="fun">
+    <span class="tagline">&#9973; Real problem</span>
+    <h4>The boat that never goes where it points</h4>
+    <p>A boat points <strong>straight across</strong> a river and pushes through the water at 4&nbsp;m/s.
+      The current carries it downstream at 3&nbsp;m/s. Those two velocities add tip&#8209;to&#8209;tail,
+      so the boat actually travels at <span class="mk">5&nbsp;m/s</span>, angled 36.9&deg; downstream &mdash;
+      and lands well below the point it was aiming for.</p>
+    <svg class="scene" viewBox="0 0 560 220">
+      <rect x="0" y="34" width="560" height="152" fill="#DCEFFA"/>
+      <rect x="0" y="0" width="560" height="34" fill="#E4F3E2"/>
+      <rect x="0" y="186" width="560" height="34" fill="#E4F3E2"/>
+      <g stroke="#9ED1EE" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M30 62q14-9 28 0t28 0"/><path d="M330 62q14-9 28 0t28 0"/>
+        <path d="M150 150q14-9 28 0t28 0"/><path d="M430 150q14-9 28 0t28 0"/>
+        <path d="M250 108q14-9 28 0t28 0"/>
+      </g>
+      <g stroke="#4FB3E8" stroke-width="6" stroke-linecap="round" opacity=".8">
+        <path d="M330 176 L402 176"/><path d="M402 176 l-15 -8 M402 176 l-15 8"/>
+        <path d="M330 118 L402 118"/><path d="M402 118 l-15 -8 M402 118 l-15 8"/>
+      </g>
+      <text x="410" y="152" font-size="14" font-weight="700" fill="#2B7FB0"
+        font-family="monospace">current 3 m/s</text>
+      <path d="M120 170 L120 74" stroke="#2BA69E" stroke-width="9" stroke-linecap="round"/>
+      <path d="M120 74 l-9 18 M120 74 l9 18" stroke="#2BA69E" stroke-width="9" stroke-linecap="round"/>
+      <text x="34" y="120" font-size="14" font-weight="700" fill="#17776F" font-family="monospace">4 m/s</text>
+      <path d="M120 74 L192 74" stroke="#4FB3E8" stroke-width="9" stroke-linecap="round"/>
+      <path d="M192 74 l-18 -9 M192 74 l-18 9" stroke="#4FB3E8" stroke-width="9" stroke-linecap="round"/>
+      <path d="M120 170 L192 74" stroke="#F08A3C" stroke-width="8" stroke-linecap="round"/>
+      <path d="M192 74 l-20 3 M192 74 l-3 20" stroke="#F08A3C" stroke-width="8" stroke-linecap="round"/>
+      <text x="196" y="130" font-size="15" font-weight="700" fill="#C2690F"
+        font-family="monospace">actual 5 m/s</text>
+      <path d="M120 60 L120 34" stroke="#8FA8A0" stroke-width="2.5" stroke-dasharray="6 6"/>
+      <path d="M192 68 L192 34" stroke="#C2690F" stroke-width="2.5" stroke-dasharray="6 6"/>
+      <text x="120" y="22" font-size="12" font-weight="700" fill="#6C8A80"
+        font-family="monospace" text-anchor="middle">aimed</text>
+      <text x="200" y="22" font-size="12" font-weight="700" fill="#C2690F"
+        font-family="monospace">lands here</text>
+      <g transform="translate(104,162)">
+        <path d="M0 10 L32 10 L26 22 L6 22 Z" fill="#FFF3D0" stroke="#C79A18" stroke-width="3"
+          stroke-linejoin="round"/>
+        <path d="M16 10 L16 -6 L30 2 L16 4" fill="#F2788F" stroke="#C04A63" stroke-width="2.4"
+          stroke-linejoin="round"/>
+      </g>
+      <text x="470" y="22" font-size="13" font-weight="700" fill="#4A7A5E"
+        font-family="monospace">far bank</text>
+      <text x="420" y="212" font-size="13" font-weight="700" fill="#4A7A5E"
+        font-family="monospace">near bank</text>
+    </svg>
+    <div class="pills"><span class="pill2">R = &#8730;(4&#178; + 3&#178;) = 5 m/s</span>
+      <span class="pill2">&#952; = tan&#8315;&#185;(3/4) = 36.9&#176;</span>
+      <span class="pill2">perpendicular &rarr; no cosine term</span></div>
+  </div>
+
+  <div class="tabs" id="tabs-add">
+    <button class="tab on" data-p="p2a"><span class="tnum">G1</span>Parallelogram</button>
+    <button class="tab" data-p="p2b"><span class="tnum">G2</span>Polygon</button>
+    <button class="tab" data-p="p2c"><span class="tnum">A1</span>Sine &amp; Cosine Laws</button>
+    <button class="tab" data-p="p2d"><span class="tnum">A2</span>Component Method</button>
+  </div>
+
+  <!-- ---- 2A parallelogram ---- -->
+  <div class="panel on" id="p2a">
+    <h3 id="s2a">Parallelogram Method &mdash; graphical</h3>
+    <p>Used for <strong>exactly two</strong> vectors. Draw both from a <em>common tail</em>, complete the
+      parallelogram, and the resultant is the diagonal drawn from that same common tail.</p>
+
+    <ol class="steps">
+      <li><b>Choose and write a scale.</b> e.g. 1&nbsp;cm&nbsp;=&nbsp;5&nbsp;N, and draw a set of axes.</li>
+      <li><b>Draw both vectors from one common origin</b> at their correct angles and scaled lengths.</li>
+      <li><b>Complete the parallelogram.</b> From the head of each vector, draw a line parallel to the other
+        vector. They meet at the fourth corner.</li>
+      <li><b>Draw the diagonal</b> from the common tail to that fourth corner. This arrow is <span class="m"><span class="vv">R</span></span>.</li>
+      <li><b>Measure.</b> Length with a ruler &rarr; magnitude via the scale; angle with a protractor &rarr; direction.</li>
+    </ol>
+
+    <div class="callout">
+      <span class="tag">Why it works</span>
+      The side of the parallelogram opposite <span class="m"><span class="vv">B</span></span> <em>is</em>
+      <span class="m"><span class="vv">B</span></span> &mdash; equal length, equal direction, just translated. So the diagonal
+      is precisely the tip&#8209;to&#8209;tail chain <span class="m"><span class="vv">A</span> + <span class="vv">B</span></span>. The parallelogram and
+      triangle methods are the same theorem wearing different clothes.
+    </div>
+
+    <div class="demo" id="demo-para">
+      <div class="demo-head">
+        <span class="t">&#9679; Live: parallelogram construction</span>
+        <span class="hint">Drag either arrowhead &bull; press Animate</span>
+      </div>
+      <div class="demo-body">
+        <canvas id="cv-para" width="880" height="500"></canvas>
+        <div class="controls">
+          <button class="btn gold" id="para-anim">&#9654; Animate construction</button>
+          <button class="btn ghost" id="para-reset">Reset</button>
+          <div class="toggle-row">
+            <button class="toggle on" data-t="pgram">Parallelogram</button>
+            <button class="toggle on" data-t="angle">Enclosed angle</button>
+            <button class="toggle" data-t="tri">Triangle (tip-to-tail)</button>
+          </div>
+        </div>
+        <div class="readout">
+          <div class="ro"><div class="k">|<span class="vv">A</span>|</div><div class="v" id="pa-a">—</div></div>
+          <div class="ro"><div class="k">|<span class="vv">B</span>|</div><div class="v" id="pa-b">—</div></div>
+          <div class="ro"><div class="k">Angle between</div><div class="v" id="pa-th">—</div></div>
+          <div class="ro accent"><div class="k">|<span class="vv">R</span>| resultant</div><div class="v" id="pa-r">—</div></div>
+          <div class="ro accent"><div class="k">Direction of <span class="vv">R</span></div><div class="v" id="pa-rd">—</div></div>
+        </div>
+        <div class="legend">
+          <span><i style="background:#15724F"></i><span class="vv">A</span></span>
+          <span><i style="background:#2E6FB7"></i><span class="vv">B</span></span>
+          <span><i style="background:#C9A227"></i><span class="vv">R</span> = <span class="vv">A</span> + <span class="vv">B</span></span>
+          <span><i style="background:#A9E3C6"></i>construction lines</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- 2B polygon ---- -->
+  <div class="panel" id="p2b">
+    <h3 id="s2b">Polygon Method &mdash; graphical</h3>
+    <p>Also called the <strong>tip&#8209;to&#8209;tail</strong> or <strong>head&#8209;to&#8209;tail</strong> method.
+      It handles <strong>any number</strong> of vectors, which is why it is the graphical workhorse. With two
+      vectors it degenerates into the familiar <em>triangle method</em>.</p>
+
+    <ol class="steps">
+      <li><b>State a scale</b> and draw the first vector from the origin.</li>
+      <li><b>Draw the second vector starting at the tip of the first</b>, keeping its own direction unchanged.
+        Never rotate a vector while you move it.</li>
+      <li><b>Continue the chain</b> &mdash; each new vector begins where the previous one ended.</li>
+      <li><b>Close the polygon.</b> The resultant runs from the <em>tail of the first</em> to the
+        <em>tip of the last</em>.
+        <span class="work"><span class="vv">R</span> = <span class="vv">A</span> + <span class="vv">B</span> + <span class="vv">C</span> + &hellip;</span></li>
+      <li><b>Measure</b> that closing arrow for magnitude and direction.</li>
+    </ol>
+
+    <div class="grid2">
+      <div class="callout key" style="margin-top:0">
+        <span class="tag">Closed polygon = equilibrium</span>
+        If the chain of vectors closes perfectly onto its own starting point, the resultant is the zero vector.
+        For forces this is exactly the condition for translational equilibrium,
+        <span class="m">&Sigma;<span class="vv">F</span> = 0</span>.
+      </div>
+      <div class="callout" style="margin-top:0">
+        <span class="tag">Order is free</span>
+        Rearranging the vectors changes the shape of the polygon but <em>never</em> the closing arrow &mdash;
+        a visual proof that addition is commutative. Try it in the demo below.
+      </div>
+    </div>
+
+    <div class="demo" id="demo-poly">
+      <div class="demo-head">
+        <span class="t">&#9679; Live: polygon / tip-to-tail chain</span>
+        <span class="hint">Drag any arrowhead &bull; add or remove vectors</span>
+      </div>
+      <div class="demo-body">
+        <canvas id="cv-poly" width="880" height="500"></canvas>
+        <div class="controls">
+          <button class="btn" id="poly-add">+ Add vector</button>
+          <button class="btn ghost" id="poly-del">&minus; Remove</button>
+          <button class="btn gold" id="poly-shuffle">&#8646; Reorder (same <span class="vv">R</span>)</button>
+          <button class="btn ghost" id="poly-close">Make it close</button>
+          <div class="toggle-row"><button class="toggle on" data-t="labels">Labels</button>
+          <button class="toggle" data-t="origin">From common origin</button></div>
+        </div>
+        <div class="readout" id="poly-ro"></div>
+        <div class="legend">
+          <span><i style="background:#C9A227"></i><span class="vv">R</span> closing vector</span>
+          <span>Chain colours cycle per vector</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- 2C sine & cosine ---- -->
+  <div class="panel" id="p2c">
+    <h3 id="s2c">Laws of Sines &amp; Cosines &mdash; analytical</h3>
+    <p>When exactly two vectors are added, the tip&#8209;to&#8209;tail construction forms a triangle. Solve that
+      triangle with trigonometry and you have an exact resultant &mdash; no ruler, no protractor. This is the
+      fastest analytical route for <strong>two</strong> vectors; beyond two, use components.</p>
+
+    <div class="callout warn">
+      <span class="tag">Watch which angle you use</span>
+      Let <span class="m">&theta;</span> be the angle <em>between the vectors when drawn from a common tail</em>
+      (the enclosed angle). The <em>interior</em> angle of the tip&#8209;to&#8209;tail triangle at the joint is then
+      <span class="m">180&deg; &minus; &theta;</span>. Substituting the wrong one is the single most common error
+      in this method &mdash; and the reason for the <strong>plus</strong> sign in the formula below.
+    </div>
+
+    <div class="formula">
+      <div class="flabel">Law of cosines &mdash; magnitude of the resultant</div>
+      <div class="eq">
+        |<span class="vv">R</span>| = &radic;( A<sup>2</sup> + B<sup>2</sup> + 2AB cos &theta; )<span class="hl">&nbsp;&nbsp;&theta; = angle BETWEEN <span class="vv">A</span> and <span class="vv">B</span></span>
+      </div>
+      <div class="note">Equivalently, with the triangle's interior angle <span class="m">&alpha; = 180&deg; &minus; &theta;</span>:
+        <span class="m">R<sup>2</sup> = A<sup>2</sup> + B<sup>2</sup> &minus; 2AB cos &alpha;</span> &mdash;
+        the textbook form, since <span class="m">cos(180&deg; &minus; &theta;) = &minus;cos &theta;</span>.</div>
+    </div>
+
+    <div class="formula">
+      <div class="flabel">Law of sines &mdash; direction of the resultant</div>
+      <div class="eq">
+        sin &phi; / B&nbsp; = &nbsp;sin &theta; / R<span class="hl">&nbsp;&nbsp;&phi; = angle between <span class="vv">R</span> and <span class="vv">A</span></span><br>
+        &phi; = sin<sup>&minus;1</sup> ( B sin &theta; / R )
+      </div>
+      <div class="note">Then the standard&#8209;position direction of <span class="m"><span class="vv">R</span></span> is
+        <span class="m">&theta;<sub>A</sub> + &phi;</span>, where <span class="m">&theta;<sub>A</sub></span>
+        is the direction of <span class="m"><span class="vv">A</span></span>.</div>
+    </div>
+
+    <div class="grid2">
+      <div class="card tint">
+        <h4 style="margin-top:0">Useful special cases</h4>
+        <table style="margin:0">
+          <thead><tr><th>&theta;</th><th>|<span class="vv">R</span>|</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">0&deg;</td><td class="mono">A + B</td><td>parallel, maximum</td></tr>
+            <tr><td class="mono">90&deg;</td><td class="mono">&radic;(A<sup>2</sup>+B<sup>2</sup>)</td><td>Pythagoras</td></tr>
+            <tr><td class="mono">120&deg;</td><td class="mono">&radic;(A<sup>2</sup>+B<sup>2</sup>&minus;AB)</td><td>equal vectors &rarr; R = A</td></tr>
+            <tr><td class="mono">180&deg;</td><td class="mono">|A &minus; B|</td><td>antiparallel, minimum</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h4 style="margin-top:0">Worked example</h4>
+        <p style="font-size:.93rem"><strong>Given:</strong> <span class="m"><span class="vv">A</span> = 40&nbsp;N</span> at 0&deg;,
+          <span class="m"><span class="vv">B</span> = 60&nbsp;N</span> at 70&deg;. Enclosed angle <span class="m">&theta; = 70&deg;</span>.</p>
+        <span class="work">R = &radic;(40² + 60² + 2·40·60·cos70°)</span>
+        <span class="work">R = &radic;(1600 + 3600 + 1641.9) = &radic;6841.9</span>
+        <span class="work">R = 82.7 N</span>
+        <span class="work">φ = sin⁻¹(60·sin70° / 82.7) = 43.0°</span>
+        <p style="margin:10px 0 0;font-size:.93rem"><strong>Answer:</strong> 82.7&nbsp;N at 43.0&deg; from the
+          x&#8209;axis. Check: between |60&minus;40|=20 and 100. ✓</p>
+      </div>
+    </div>
+
+    <div class="demo" id="demo-sine">
+      <div class="demo-head">
+        <span class="t">&#9679; Live: triangle solver</span>
+        <span class="hint">Type values &bull; the triangle redraws</span>
+      </div>
+      <div class="demo-body">
+        <div class="grid2" style="gap:20px;align-items:start">
+          <canvas id="cv-sine" width="520" height="430"></canvas>
+          <div>
+            <div class="controls" style="margin-top:0">
+              <div class="ctrl"><label>|<span class="vv">A</span>| magnitude</label>
+                <input type="number" id="sn-a" value="40" min="1" step="1"></div>
+              <div class="ctrl"><label>Direction of <span class="vv">A</span> (&deg;)</label>
+                <input type="number" id="sn-ta" value="0" step="1"></div>
+            </div>
+            <div class="controls">
+              <div class="ctrl"><label>|<span class="vv">B</span>| magnitude</label>
+                <input type="number" id="sn-b" value="60" min="1" step="1"></div>
+              <div class="ctrl"><label>Enclosed angle <i>&theta;</i> (&deg;)</label>
+                <input type="number" id="sn-th" value="70" min="0" max="180" step="1"></div>
+            </div>
+            <div class="readout" style="margin-top:16px">
+              <div class="ro accent"><div class="k">|<span class="vv">R</span>|</div><div class="v" id="sn-r">—</div></div>
+              <div class="ro"><div class="k"><i>&phi;</i> from <span class="vv">A</span></div><div class="v" id="sn-phi">—</div></div>
+              <div class="ro"><div class="k"><span class="vv">R</span> direction</div><div class="v" id="sn-dir">—</div></div>
+              <div class="ro"><div class="k">Interior <i>&alpha;</i></div><div class="v" id="sn-alpha">—</div></div>
+            </div>
+            <div class="card" id="sn-steps" style="margin:14px 0 0;padding:14px;font-family:var(--mono);
+              font-size:.8rem;line-height:1.9;background:var(--rg-050);border-color:var(--rg-200)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ---- 2D components ---- -->
+  <div class="panel" id="p2d">
+    <h3 id="s2d">Component Method &mdash; analytical</h3>
+    <p>The most powerful technique in the unit, and the one worth drilling until it is automatic. The idea:
+      <strong>resolve every vector into x and y components, add the components separately as ordinary
+      signed numbers, then rebuild the resultant.</strong> It scales to any number of vectors, in any
+      directions, and extends unchanged into three dimensions.</p>
+
+    <ol class="steps">
+      <li><b>Resolve each vector.</b>
+        <span class="work">Aₓ = A cos θ&nbsp;&nbsp;&nbsp;&nbsp;A_y = A sin θ</span>
+        Keep the signs that the quadrant gives you.</li>
+      <li><b>Sum the x components.</b><span class="work">Rₓ = Aₓ + Bₓ + Cₓ + …</span></li>
+      <li><b>Sum the y components.</b><span class="work">R_y = A_y + B_y + C_y + …</span></li>
+      <li><b>Rebuild the magnitude.</b><span class="work">|<span class="vv">R</span>| = √(Rₓ² + R_y²)</span></li>
+      <li><b>Rebuild the direction</b> and place it in the right quadrant from the signs of
+        <span class="m">R<sub>x</sub></span> and <span class="m">R<sub>y</sub></span>.
+        <span class="work">θ_ref = tan⁻¹|R_y / Rₓ|</span></li>
+    </ol>
+
+    <div class="formula">
+      <div class="flabel">The component method in one line</div>
+      <div class="eq">
+        <span class="vv">R</span> = ( &Sigma;A<sub>x</sub> ) &icirc; + ( &Sigma;A<sub>y</sub> ) &jcirc;<br>
+        |<span class="vv">R</span>| = &radic;( (&Sigma;A<sub>x</sub>)<sup>2</sup> + (&Sigma;A<sub>y</sub>)<sup>2</sup> )
+        <span class="hl">&nbsp;&nbsp;&theta; = tan<sup>&minus;1</sup>(&Sigma;A<sub>y</sub> / &Sigma;A<sub>x</sub>)</span>
+      </div>
+    </div>
+
+    <div class="callout key">
+      <span class="tag">Always tabulate</span>
+      Set out a table with one row per vector and columns for magnitude, angle,
+      <span class="m">A<sub>x</sub></span> and <span class="m">A<sub>y</sub></span>, then rule a line and total
+      the last two columns. <span class="mk">Almost every mark lost in this topic is a lost minus sign</span>, and a table makes
+      them visible.
+    </div>
+
+    <div class="demo" id="demo-comp">
+      <div class="demo-head">
+        <span class="t">&#9679; Live: component table &amp; resolution</span>
+        <span class="hint">Edit magnitudes and angles &bull; totals update</span>
+      </div>
+      <div class="demo-body">
+        <canvas id="cv-comp" width="880" height="470"></canvas>
+        <table id="comp-table" style="margin-top:16px">
+          <thead><tr><th style="width:62px">Vector</th><th>Magnitude</th><th>Angle &theta; (&deg;)</th>
+            <th class="mono">Aₓ = A cos&theta;</th><th class="mono">A_y = A sin&theta;</th><th style="width:44px"></th></tr></thead>
+          <tbody id="comp-body"></tbody>
+          <tfoot id="comp-foot"></tfoot>
+        </table>
+        <div class="controls">
+          <button class="btn" id="comp-add">+ Add row</button>
+          <button class="btn ghost" id="comp-load">Load worked example</button>
+        </div>
+        <div class="readout">
+          <div class="ro"><div class="k">&Sigma;Aₓ</div><div class="v" id="cp-sx">—</div></div>
+          <div class="ro"><div class="k">&Sigma;A_y</div><div class="v" id="cp-sy">—</div></div>
+          <div class="ro accent"><div class="k">|<span class="vv">R</span>|</div><div class="v" id="cp-r">—</div></div>
+          <div class="ro accent"><div class="k"><i>&theta;</i> of <span class="vv">R</span></div><div class="v" id="cp-th">—</div></div>
+          <div class="ro"><div class="k">Quadrant</div><div class="v" id="cp-q">—</div></div>
+        </div>
+      </div>
+    </div>
+
+    <h4>Choosing a method</h4>
+    <table>
+      <thead><tr><th>Situation</th><th>Best method</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Two vectors, quick estimate needed</td><td>Parallelogram</td><td>One drawing, no trig</td></tr>
+        <tr><td>Two vectors, exact answer</td><td>Sine &amp; cosine laws</td><td>Two formulas, done</td></tr>
+        <tr><td>Three or more vectors, sketch</td><td>Polygon</td><td>Chains indefinitely</td></tr>
+        <tr><td>Three or more vectors, exact</td><td>Components</td><td>Linear bookkeeping, no triangle to solve</td></tr>
+        <tr><td>Anything in 3D</td><td>Components</td><td>The only one that generalises</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= SECTION 3 ================= -->
+<section class="sec" id="s3">
+  <div class="sec-head">
+    <div class="sec-num">03</div>
+    <div>
+      <div class="kicker">Section Three</div>
+      <h2>Vector Subtraction</h2>
+    </div>
+    <div class="sec-illo"><svg viewBox="0 0 180 120">
+  <path d="M18 98 Q22 34 104 30" fill="none" stroke="#E7D7DC" stroke-width="16" stroke-linecap="round"/>
+  <path d="M18 98 Q22 34 104 30" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 9"/>
+  <path d="M26 92 L26 52" stroke="#2BA69E" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M26 52 l-6 11 M26 52 l6 11" stroke="#2BA69E" stroke-width="5.5" stroke-linecap="round"/>
+  <text x="34" y="52" font-size="11" font-weight="700" fill="#17776F" font-family="monospace">v&#7522;</text>
+  <path d="M104 30 L150 30" stroke="#4FB3E8" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M150 30 l-11 -6 M150 30 l-11 6" stroke="#4FB3E8" stroke-width="5.5" stroke-linecap="round"/>
+  <text x="124" y="22" font-size="11" font-weight="700" fill="#2B7FB0" font-family="monospace">v_f</text>
+  <path d="M26 52 L104 30" stroke="#F2788F" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="7 6"/>
+  <path d="M104 30 l-13 0.5 M104 30 l-9 9" stroke="#F2788F" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="52" y="38" font-size="11" font-weight="700" fill="#D2536E" font-family="monospace">&#916;v</text>
+  <circle cx="26" cy="92" r="5" fill="#0B3D2E"/><circle cx="104" cy="30" r="5" fill="#0B3D2E"/>
+</svg></div>
+  </div>
+  <div class="rule"></div>
+
+  <p>There is no separate machinery for subtraction. <strong>Subtracting a vector means adding its
+    negative</strong>, and every addition method above then applies untouched. <span class="mk">Reverse the arrow, and
+    carry on.</span></p>
+
+  <div class="formula">
+    <div class="flabel">Definition</div>
+    <div class="eq">
+      <span class="vv">A</span> &minus; <span class="vv">B</span> &nbsp;=&nbsp; <span class="vv">A</span> + ( &minus;<span class="vv">B</span> )<span class="hl">&nbsp;&nbsp;flip B, then add</span><br><br>
+      In components:&nbsp; <span class="vv">A</span> &minus; <span class="vv">B</span> = &lang; A<sub>x</sub> &minus; B<sub>x</sub> , A<sub>y</sub> &minus; B<sub>y</sub> &rang;<br>
+      Magnitude:&nbsp; |<span class="vv">A</span> &minus; <span class="vv">B</span>| = &radic;( A<sup>2</sup> + B<sup>2</sup> &minus; 2AB cos &theta; )
+    </div>
+    <div class="note">Note the <strong>minus</strong> sign in the cosine law here, against the plus sign for
+      addition &mdash; because reversing <span class="m"><span class="vv">B</span></span> replaces
+      <span class="m">&theta;</span> with <span class="m">180&deg; &minus; &theta;</span>.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card tint">
+      <h4 style="margin-top:0">Graphical recipe</h4>
+      <ol style="margin-bottom:0">
+        <li>Draw <span class="m"><span class="vv">A</span></span> normally.</li>
+        <li>Draw <span class="m"><span class="vv">B</span></span>, then reverse it to get <span class="m">&minus;<span class="vv">B</span></span>
+          (same length, opposite way).</li>
+        <li>Add <span class="m"><span class="vv">A</span></span> and <span class="m">&minus;<span class="vv">B</span></span> tip&#8209;to&#8209;tail,
+          or build their parallelogram.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">The shortcut worth memorising</h4>
+      <p style="margin:0">Draw <span class="m"><span class="vv">A</span></span> and <span class="m"><span class="vv">B</span></span> from a
+        <strong>common tail</strong>. Then <span class="m"><span class="vv">A</span> &minus; <span class="vv">B</span></span> is the arrow running
+        <strong>from the tip of <span class="vv">B</span> to the tip of <span class="vv">A</span></strong> &mdash; the other diagonal of the
+        parallelogram. Remember it as <em>&ldquo;points to the first letter&rdquo;</em>:
+        <span class="m"><span class="vv">A</span> &minus; <span class="vv">B</span></span> points toward A.</p>
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <span class="tag">Subtraction does not commute</span>
+    <span class="m"><span class="vv">A</span> &minus; <span class="vv">B</span> = &minus;(<span class="vv">B</span> &minus; <span class="vv">A</span>)</span>. The two have the same
+    magnitude but point in opposite directions, so the order genuinely matters &mdash; unlike addition.
+  </div>
+
+  <div class="demo" id="demo-sub">
+    <div class="demo-head">
+      <span class="t">&#9679; Live: subtraction as reversed addition</span>
+      <span class="hint">Drag <span class="vv">A</span> or <span class="vv">B</span> &bull; switch the view</span>
+    </div>
+    <div class="demo-body">
+      <canvas id="cv-sub" width="880" height="500"></canvas>
+      <div class="controls">
+        <div class="toggle-row">
+          <button class="toggle on" data-t="neg">Show &minus;<span class="vv">B</span></button>
+          <button class="toggle on" data-t="diag">Tip-of-B &rarr; tip-of-A</button>
+          <button class="toggle" data-t="other">Also show <span class="vv">B</span> &minus; <span class="vv">A</span></button>
+          <button class="toggle" data-t="pgram">Full parallelogram</button>
+        </div>
+      </div>
+      <div class="readout">
+        <div class="ro"><div class="k"><span class="vv">A</span></div><div class="v" id="sb-a">—</div></div>
+        <div class="ro"><div class="k"><span class="vv">B</span></div><div class="v" id="sb-b">—</div></div>
+        <div class="ro accent"><div class="k"><span class="vv">A</span> &minus; <span class="vv">B</span></div><div class="v" id="sb-d">—</div></div>
+        <div class="ro accent"><div class="k">|<span class="vv">A</span> &minus; <span class="vv">B</span>|</div><div class="v" id="sb-m">—</div></div>
+        <div class="ro"><div class="k">Direction</div><div class="v" id="sb-dir">—</div></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#15724F"></i><span class="vv">A</span></span>
+        <span><i style="background:#2E6FB7"></i><span class="vv">B</span></span>
+        <span><i style="background:#D94F4F"></i>&minus;<span class="vv">B</span></span>
+        <span><i style="background:#C9A227"></i><span class="vv">A</span> &minus; <span class="vv">B</span></span>
+        <span><i style="background:#7A4FB5"></i><span class="vv">B</span> &minus; <span class="vv">A</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card tint">
+    <h4 style="margin-top:0">Where subtraction shows up in physics</h4>
+    <div class="grid3" style="gap:14px">
+      <div><strong>Change in velocity</strong><p style="font-size:.9rem;margin:4px 0 0">
+        <span class="m">&Delta;<span class="vv">v</span> = <span class="vv">v</span><sub>f</sub> &minus; <span class="vv">v</span><sub>i</sub></span> &mdash;
+        and dividing by <span class="m">&Delta;t</span> gives average acceleration. A car rounding a bend at
+        constant speed still has a nonzero <span class="m">&Delta;<span class="vv">v</span></span>.</p></div>
+      <div><strong>Relative velocity</strong><p style="font-size:.9rem;margin:4px 0 0">
+        <span class="m"><span class="vv">v</span><sub>A/B</sub> = <span class="vv">v</span><sub>A</sub> &minus; <span class="vv">v</span><sub>B</sub></span> &mdash;
+        the velocity of A as seen by an observer riding along with B.</p></div>
+      <div><strong>Displacement between points</strong><p style="font-size:.9rem;margin:4px 0 0">
+        <span class="m"><span class="vv">d</span> = <span class="vv">r</span><sub>2</sub> &minus; <span class="vv">r</span><sub>1</sub></span> &mdash; the vector
+        from position 1 to position 2.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SECTION 4 ================= -->
+<section class="sec" id="s4">
+  <div class="sec-head">
+    <div class="sec-num">04</div>
+    <div>
+      <div class="kicker">Section Four</div>
+      <h2>Vector Multiplication</h2>
+    </div>
+    <div class="sec-illo"><svg viewBox="0 0 180 120">
+  <circle cx="62" cy="78" r="17" fill="#DCD0F2" stroke="#8A63C9" stroke-width="3"/>
+  <circle cx="62" cy="78" r="7" fill="#8A63C9"/>
+  <rect x="58" y="22" width="9" height="42" rx="4" fill="#8A63C9" transform="rotate(34 62 44)"/>
+  <rect x="74" y="60" width="62" height="13" rx="6" fill="#B49BE0" transform="rotate(-27 74 66)"/>
+  <path d="M96 96 A42 42 0 0 0 112 44" fill="none" stroke="#F08A3C" stroke-width="4.5"/>
+  <path d="M112 44 l-10 7 M112 44 l6 11" stroke="#F08A3C" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M62 78 L62 24" stroke="#2BA69E" stroke-width="5.5" stroke-linecap="round" stroke-dasharray="8 6"/>
+  <path d="M62 24 l-7 12 M62 24 l7 12" stroke="#2BA69E" stroke-width="5.5" stroke-linecap="round"/>
+  <text x="70" y="20" font-size="12" font-weight="700" fill="#17776F" font-family="monospace">&#964;</text>
+  <path d="M152 28l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FFC94A"/>
+</svg></div>
+  </div>
+  <div class="rule"></div>
+
+  <p>There is no single &ldquo;vector multiplication&rdquo;. There are <strong>three distinct products</strong>,
+    each answering a different question and each producing a different kind of object.</p>
+
+  <div class="grid3">
+    <div class="card" style="margin:0;border-top:4px solid var(--rg-500)">
+      <h4 style="margin-top:0">Vector &times; scalar</h4>
+      <p style="margin:0;font-size:.9rem"><strong>Result: a vector.</strong> Stretches, shrinks or flips a
+      vector without tilting it. <span class="m">k<span class="vv">A</span></span></p>
+    </div>
+    <div class="card" style="margin:0;border-top:4px solid var(--blue)">
+      <h4 style="margin-top:0">Dot product</h4>
+      <p style="margin:0;font-size:.9rem"><strong>Result: a scalar.</strong> Measures how much two vectors
+      point the same way. <span class="m"><span class="vv">A</span>&middot;<span class="vv">B</span></span></p>
+    </div>
+    <div class="card" style="margin:0;border-top:4px solid var(--violet)">
+      <h4 style="margin-top:0">Cross product</h4>
+      <p style="margin:0;font-size:.9rem"><strong>Result: a vector,</strong> perpendicular to both. Measures
+      how much they fail to point the same way. <span class="m"><span class="vv">A</span>&times;<span class="vv">B</span></span></p>
+    </div>
+  </div>
+
+  <!-- 4A scalar -->
+  <h3 id="s4a">A. Product of a vector and a scalar</h3>
+  <p>Multiplying by a scalar <span class="m">k</span> multiplies the magnitude by
+    <span class="m">|k|</span> and leaves the line of action alone. The direction either stays
+    (<span class="m">k &gt; 0</span>) or reverses (<span class="m">k &lt; 0</span>).</p>
+
+  <div class="formula">
+    <div class="flabel">Scalar multiple</div>
+    <div class="eq">
+      k<span class="vv">A</span> = &lang; kA<sub>x</sub> , kA<sub>y</sub> &rang;&nbsp;&nbsp;&nbsp;&nbsp;|k<span class="vv">A</span>| = |k|&middot;|<span class="vv">A</span>|<br>
+      k &gt; 0 &rarr; same direction&nbsp;&nbsp;&bull;&nbsp;&nbsp;k &lt; 0 &rarr; opposite&nbsp;&nbsp;&bull;&nbsp;&nbsp;k = 0 &rarr; <span class="vv">0</span>
+    </div>
+    <div class="note">Distributive both ways: <span class="m">k(<span class="vv">A</span> + <span class="vv">B</span>) = k<span class="vv">A</span> + k<span class="vv">B</span></span> and
+      <span class="m">(k + m)<span class="vv">A</span> = k<span class="vv">A</span> + m<span class="vv">A</span></span>.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card tint">
+      <h4 style="margin-top:0">Units can change too</h4>
+      <p style="margin:0">A scalar usually carries units of its own, so the product may be a completely
+      different physical quantity:</p>
+      <table style="margin:12px 0 0">
+        <tbody>
+          <tr><td class="mono"><span class="vv">F</span> = m<span class="vv">a</span></td><td>kg &times; m/s² &rarr; newtons</td></tr>
+          <tr><td class="mono"><span class="vv">p</span> = m<span class="vv">v</span></td><td>kg &times; m/s &rarr; kg&middot;m/s</td></tr>
+          <tr><td class="mono"><span class="vv">d</span> = <span class="vv">v</span>t</td><td>m/s &times; s &rarr; metres</td></tr>
+          <tr><td class="mono"><span class="vv">E</span> = <span class="vv">F</span>/q</td><td>division is multiplying by 1/q</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="demo" style="margin:20px 0 0">
+      <div class="demo-head"><span class="t">&#9679; Live: scaling a vector</span>
+        <span class="hint">Slide k through zero</span></div>
+      <div class="demo-body">
+        <canvas id="cv-scal" width="520" height="340"></canvas>
+        <div class="controls">
+          <div class="ctrl"><label>Scalar k</label><div class="row">
+            <input type="range" id="sc-k" min="-2.5" max="2.5" step="0.05" value="1.8">
+            <span class="val" id="sc-kv">1.80</span></div></div>
+        </div>
+        <div class="readout">
+          <div class="ro"><div class="k"><span class="vv">A</span></div><div class="v" id="sc-a">—</div></div>
+          <div class="ro accent"><div class="k">k<span class="vv">A</span></div><div class="v" id="sc-ka">—</div></div>
+          <div class="ro"><div class="k">|k<span class="vv">A</span>|</div><div class="v" id="sc-m">—</div></div>
+          <div class="ro"><div class="k">Direction</div><div class="v" id="sc-d">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4B dot -->
+  <h3 id="s4b">B. The dot (scalar) product</h3>
+  <p>The dot product of two vectors is a <strong>scalar</strong>. Geometrically it is the length of one
+    vector multiplied by the length of the <em>projection</em> of the other onto it &mdash; a measure of
+    alignment.</p>
+
+  <div class="formula">
+    <div class="flabel">Dot product &mdash; two equivalent definitions</div>
+    <div class="eq">
+      <span class="vv">A</span> &middot; <span class="vv">B</span> = |<span class="vv">A</span>| |<span class="vv">B</span>| cos &theta;<span class="hl">&nbsp;&nbsp;geometric</span><br>
+      <span class="vv">A</span> &middot; <span class="vv">B</span> = A<sub>x</sub>B<sub>x</sub> + A<sub>y</sub>B<sub>y</sub> ( + A<sub>z</sub>B<sub>z</sub> )<span class="hl">&nbsp;&nbsp;algebraic</span><br><br>
+      &theta; = cos<sup>&minus;1</sup> ( <span class="vv">A</span>&middot;<span class="vv">B</span> / (|<span class="vv">A</span>||<span class="vv">B</span>|) )<span class="hl">&nbsp;&nbsp;the standard way to find an angle</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Properties</h4>
+      <ul style="margin:0">
+        <li><strong>Commutative:</strong> <span class="m"><span class="vv">A</span>&middot;<span class="vv">B</span> = <span class="vv">B</span>&middot;<span class="vv">A</span></span></li>
+        <li><strong>Distributive:</strong> <span class="m"><span class="vv">A</span>&middot;(<span class="vv">B</span>+<span class="vv">C</span>) = <span class="vv">A</span>&middot;<span class="vv">B</span> + <span class="vv">A</span>&middot;<span class="vv">C</span></span></li>
+        <li><span class="m"><span class="vv">A</span>&middot;<span class="vv">A</span> = |<span class="vv">A</span>|<sup>2</sup></span></li>
+        <li><span class="m">&icirc;&middot;&icirc; = &jcirc;&middot;&jcirc; = <span class="hh">k</span>&middot;<span class="hh">k</span> = 1</span></li>
+        <li><span class="m">&icirc;&middot;&jcirc; = &jcirc;&middot;<span class="hh">k</span> = <span class="hh">k</span>&middot;&icirc; = 0</span></li>
+      </ul>
+    </div>
+    <div class="card tint">
+      <h4 style="margin-top:0">Reading the sign</h4>
+      <table style="margin:0">
+        <thead><tr><th>&theta;</th><th><span class="vv">A</span>&middot;<span class="vv">B</span></th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">0&deg;</td><td class="mono">+AB</td><td>parallel, maximum</td></tr>
+          <tr><td class="mono">&lt; 90&deg;</td><td class="mono">positive</td><td>broadly agree</td></tr>
+          <tr><td class="mono">90&deg;</td><td class="mono">0</td><td><strong>perpendicular</strong></td></tr>
+          <tr><td class="mono">&gt; 90&deg;</td><td class="mono">negative</td><td>broadly oppose</td></tr>
+          <tr><td class="mono">180&deg;</td><td class="mono">&minus;AB</td><td>antiparallel, minimum</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="tag">The perpendicularity test</span>
+    <span class="m"><span class="vv">A</span>&middot;<span class="vv">B</span> = 0</span> with neither vector zero means the two are
+    <strong>perpendicular</strong>. This one line is the quickest proof of a right angle you will ever write,
+    and it works just as well in three dimensions.
+  </div>
+
+  <div class="demo" id="demo-dot">
+    <div class="demo-head">
+      <span class="t">&#9679; Live: dot product &amp; projection</span>
+      <span class="hint">Drag either arrowhead &bull; watch the sign flip at 90&deg;</span>
+    </div>
+    <div class="demo-body">
+      <canvas id="cv-dot" width="880" height="470"></canvas>
+      <div class="controls">
+        <div class="toggle-row">
+          <button class="toggle on" data-t="proj">Projection of <span class="vv">B</span> on <span class="vv">A</span></button>
+          <button class="toggle on" data-t="rect">Area rectangle</button>
+          <button class="toggle" data-t="work">Work interpretation</button>
+        </div>
+      </div>
+      <div class="readout">
+        <div class="ro"><div class="k"><span class="vv">A</span></div><div class="v" id="dt-a">—</div></div>
+        <div class="ro"><div class="k"><span class="vv">B</span></div><div class="v" id="dt-b">—</div></div>
+        <div class="ro"><div class="k"><i>&theta;</i> between</div><div class="v" id="dt-th">—</div></div>
+        <div class="ro accent"><div class="k"><span class="vv">A</span>&middot;<span class="vv">B</span></div><div class="v" id="dt-d">—</div></div>
+        <div class="ro"><div class="k">Proj. of B on A</div><div class="v" id="dt-p">—</div></div>
+        <div class="ro"><div class="k">Relationship</div><div class="v" id="dt-rel">—</div></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#15724F"></i><span class="vv">A</span></span>
+        <span><i style="background:#2E6FB7"></i><span class="vv">B</span></span>
+        <span><i style="background:#C9A227"></i>projection B cos&theta;</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Worked example &mdash; angle between vectors</h4>
+      <p style="font-size:.93rem;margin:0 0 8px">Find the angle between
+        <span class="m"><span class="vv">A</span> = &lang;3, 4&rang;</span> and <span class="m"><span class="vv">B</span> = &lang;&minus;2, 6&rang;</span>.</p>
+      <span class="work">A·B = (3)(−2) + (4)(6) = −6 + 24 = 18</span>
+      <span class="work">|A| = √(9+16) = 5&nbsp;&nbsp;|B| = √(4+36) = 6.325</span>
+      <span class="work">cos θ = 18 / (5 × 6.325) = 0.5692</span>
+      <span class="work">θ = 55.3°</span>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">Physics: work done by a force</h4>
+      <p style="font-size:.93rem"><span class="m">W = <span class="vv">F</span> &middot; <span class="vv">d</span> = Fd cos &theta;</span>. Only the
+        component of force <em>along</em> the displacement does work. Push a crate horizontally and gravity,
+        acting straight down at 90&deg;, does <strong>zero</strong> work &mdash; which is exactly why
+        <span class="m">cos 90&deg; = 0</span> matters. Also used for power
+        <span class="m">P = <span class="vv">F</span>&middot;<span class="vv">v</span></span> and magnetic flux
+        <span class="m">&Phi; = <span class="vv">B</span>&middot;<span class="vv">A</span></span>.</p>
+    </div>
+  </div>
+
+  <!-- 4C cross -->
+  <h3 id="s4c">C. The cross (vector) product</h3>
+  <p>The cross product of two vectors is itself a <strong>vector</strong>, pointing
+    <strong>perpendicular to the plane containing both</strong>. Its magnitude equals the
+    <em>area of the parallelogram</em> they span, and its direction is fixed by the right&#8209;hand rule.
+    It is defined only in three dimensions.</p>
+
+  <div class="formula">
+    <div class="flabel">Cross product</div>
+    <div class="eq">
+      |<span class="vv">A</span> &times; <span class="vv">B</span>| = |<span class="vv">A</span>| |<span class="vv">B</span>| sin &theta;<span class="hl">&nbsp;&nbsp;magnitude = area of parallelogram</span><br>
+      <span class="vv">A</span> &times; <span class="vv">B</span> = |<span class="vv">A</span>||<span class="vv">B</span>| sin &theta; &middot; <span class="hh">n</span><span class="hl">&nbsp;&nbsp;<span class="hh">n</span> from the right-hand rule</span>
+    </div>
+  </div>
+
+  <div class="formula">
+    <div class="flabel">Determinant form &mdash; the practical recipe</div>
+    <div class="eq">
+      &nbsp;&nbsp;&nbsp;&nbsp;| &icirc;&nbsp;&nbsp;&jcirc;&nbsp;&nbsp;<span class="hh">k</span> |<br>
+      <span class="vv">A</span>&times;<span class="vv">B</span> = | A<sub>x</sub> A<sub>y</sub> A<sub>z</sub> |<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;| B<sub>x</sub> B<sub>y</sub> B<sub>z</sub> |<br><br>
+      = (A<sub>y</sub>B<sub>z</sub> &minus; A<sub>z</sub>B<sub>y</sub>) &icirc; &minus; (A<sub>x</sub>B<sub>z</sub> &minus; A<sub>z</sub>B<sub>x</sub>) &jcirc; + (A<sub>x</sub>B<sub>y</sub> &minus; A<sub>y</sub>B<sub>x</sub>) <span class="hh">k</span>
+    </div>
+    <div class="note">Mind the <strong>minus sign on the &jcirc; term</strong> &mdash; it comes from the
+      alternating signs of the cofactor expansion, and forgetting it is the classic error.</div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Properties &mdash; note what fails</h4>
+      <ul style="margin:0">
+        <li><strong>Anticommutative:</strong>
+          <span class="m"><span class="vv">A</span>&times;<span class="vv">B</span> = &minus;(<span class="vv">B</span>&times;<span class="vv">A</span>)</span> &mdash; order flips the direction</li>
+        <li><strong>Not associative:</strong>
+          <span class="m">(<span class="vv">A</span>&times;<span class="vv">B</span>)&times;<span class="vv">C</span> &ne; <span class="vv">A</span>&times;(<span class="vv">B</span>&times;<span class="vv">C</span>)</span></li>
+        <li>Distributive: <span class="m"><span class="vv">A</span>&times;(<span class="vv">B</span>+<span class="vv">C</span>) = <span class="vv">A</span>&times;<span class="vv">B</span> + <span class="vv">A</span>&times;<span class="vv">C</span></span></li>
+        <li><span class="m"><span class="vv">A</span>&times;<span class="vv">A</span> = <span class="vv">0</span></span>, and parallel vectors always give
+          <span class="m"><span class="vv">0</span></span></li>
+        <li><span class="m">&icirc;&times;&jcirc; = <span class="hh">k</span></span>,
+          <span class="m">&jcirc;&times;<span class="hh">k</span> = &icirc;</span>,
+          <span class="m"><span class="hh">k</span>&times;&icirc; = &jcirc;</span> (cyclic; reverse the order and negate)</li>
+      </ul>
+    </div>
+    <div class="card tint">
+      <h4 style="margin-top:0">The right&#8209;hand rule</h4>
+      <svg viewBox="0 0 300 180" style="width:100%;height:auto">
+        <defs><marker id="rhA" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#7A4FB5"/></marker>
+          <marker id="rhB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#15724F"/></marker>
+          <marker id="rhC" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#2E6FB7"/></marker></defs>
+        <line x1="90" y1="130" x2="90" y2="28" stroke="#7A4FB5" stroke-width="3" marker-end="url(#rhA)"/>
+        <text x="98" y="36" font-size="13" font-family="monospace" fill="#7A4FB5">A&#215;B</text>
+        <line x1="90" y1="130" x2="210" y2="130" stroke="#15724F" stroke-width="3" marker-end="url(#rhB)"/>
+        <text x="200" y="150" font-size="13" font-family="monospace" fill="#15724F">A</text>
+        <line x1="90" y1="130" x2="32" y2="96" stroke="#2E6FB7" stroke-width="3" marker-end="url(#rhC)"/>
+        <text x="20" y="88" font-size="13" font-family="monospace" fill="#2E6FB7">B</text>
+        <path d="M150 130 A60 60 0 0 0 112 76" fill="none" stroke="#C9A227" stroke-width="2"
+          stroke-dasharray="4 3" marker-end="url(#rhA)"/>
+        <circle cx="90" cy="130" r="4" fill="#0B3D2E"/>
+      </svg>
+      <p style="margin:8px 0 0;font-size:.9rem">Point your fingers along <span class="m"><span class="vv">A</span></span>,
+        curl them toward <span class="m"><span class="vv">B</span></span>; your <strong>thumb</strong> gives
+        <span class="m"><span class="vv">A</span>&times;<span class="vv">B</span></span>. Swap the vectors and the thumb points the other way.</p>
+    </div>
+  </div>
+
+
+  <div class="fun plum">
+    <span class="tagline">&#8635; Why doors have handles</span>
+    <h4>Same force, wildly different turning effect</h4>
+    <p>Torque is <span class="m"><span class="vv">&#964;</span> = <span class="vv">r</span> &times; <span class="vv">F</span></span>, with magnitude
+      <span class="m">rF sin&#952;</span>. Push with the <em>same</em> force right beside the hinge and
+      <span class="m">r</span> is tiny, so almost nothing happens. Push at the handle and
+      <span class="m">r</span> is large. Push <em>along</em> the door, straight at the hinge, and
+      <span class="mk">sin 0&deg; = 0</span> &mdash; the door does not budge no matter how hard you shove.</p>
+    <svg class="scene" viewBox="0 0 560 200">
+      <rect x="0" y="0" width="560" height="200" rx="16" fill="#F6F2FD"/>
+      <g>
+        <rect x="56" y="48" width="150" height="26" rx="5" fill="#D9CCF2" stroke="#8A63C9" stroke-width="3"/>
+        <circle cx="56" cy="61" r="9" fill="#8A63C9"/>
+        <text x="42" y="92" font-size="12" font-weight="700" fill="#5F3F9B" font-family="monospace">hinge</text>
+        <path d="M78 48 L78 14" stroke="#F2788F" stroke-width="7" stroke-linecap="round"/>
+        <path d="M78 14 l-7 14 M78 14 l7 14" stroke="#F2788F" stroke-width="7" stroke-linecap="round"/>
+        <text x="90" y="22" font-size="13" font-weight="700" fill="#C04A63" font-family="monospace">F</text>
+        <text x="60" y="112" font-size="13" font-weight="700" fill="#7A5AA8"
+          font-family="monospace">small r &rarr; weak &#964;</text>
+      </g>
+      <g transform="translate(200,0)">
+        <rect x="56" y="48" width="150" height="26" rx="5" fill="#D9CCF2" stroke="#8A63C9" stroke-width="3"/>
+        <circle cx="56" cy="61" r="9" fill="#8A63C9"/>
+        <rect x="188" y="54" width="12" height="14" rx="4" fill="#8A63C9"/>
+        <path d="M194 48 L194 14" stroke="#F2788F" stroke-width="7" stroke-linecap="round"/>
+        <path d="M194 14 l-7 14 M194 14 l7 14" stroke="#F2788F" stroke-width="7" stroke-linecap="round"/>
+        <text x="206" y="22" font-size="13" font-weight="700" fill="#C04A63" font-family="monospace">F</text>
+        <path d="M120 96 A70 70 0 0 1 186 92" fill="none" stroke="#F08A3C" stroke-width="5"/>
+        <path d="M186 92 l-14 -3 M186 92 l-6 13" stroke="#F08A3C" stroke-width="5" stroke-linecap="round"/>
+        <text x="58" y="112" font-size="13" font-weight="700" fill="#7A5AA8"
+          font-family="monospace">large r &rarr; strong &#964;</text>
+      </g>
+      <g transform="translate(400,0)">
+        <rect x="56" y="48" width="100" height="26" rx="5" fill="#E6E0F2" stroke="#A692CC"
+          stroke-width="3" stroke-dasharray="7 5"/>
+        <circle cx="56" cy="61" r="9" fill="#A692CC"/>
+        <path d="M150 61 L74 61" stroke="#F2788F" stroke-width="7" stroke-linecap="round"/>
+        <path d="M74 61 l14 -7 M74 61 l14 7" stroke="#F2788F" stroke-width="7" stroke-linecap="round"/>
+        <text x="38" y="112" font-size="13" font-weight="700" fill="#9A8ABA"
+          font-family="monospace">F &#8741; r &rarr; &#964; = 0</text>
+        <text x="96" y="150" font-size="30" fill="#C9BEDF" text-anchor="middle"
+          font-family="monospace">&#10007;</text>
+      </g>
+      <path d="M20 170 L540 170" stroke="#DDD3F0" stroke-width="2" stroke-dasharray="6 6"/>
+      <text x="280" y="192" font-size="13" font-weight="700" fill="#6B5A94"
+        font-family="monospace" text-anchor="middle">&#964; = r F sin&#952;  &#8212;  r measured from the axis of rotation</text>
+    </svg>
+  </div>
+
+  <div class="demo" id="demo-cross">
+    <div class="demo-head">
+      <span class="t">&#9679; Live: cross product in 3D</span>
+      <span class="hint">Drag the canvas to orbit &bull; sliders set the vectors</span>
+    </div>
+    <div class="demo-body">
+      <canvas id="cv-cross" width="880" height="500"></canvas>
+      <div class="grid2" style="gap:16px">
+        <div>
+          <div class="controls" style="margin-top:14px">
+            <div class="ctrl"><label><span class="vv">A</span> &nbsp;x</label><div class="row">
+              <input type="range" id="cr-ax" min="-5" max="5" step="0.1" value="3"><span class="val" id="cr-axv">3.0</span></div></div>
+            <div class="ctrl"><label><span class="vv">A</span> &nbsp;y</label><div class="row">
+              <input type="range" id="cr-ay" min="-5" max="5" step="0.1" value="1"><span class="val" id="cr-ayv">1.0</span></div></div>
+            <div class="ctrl"><label><span class="vv">A</span> &nbsp;z</label><div class="row">
+              <input type="range" id="cr-az" min="-5" max="5" step="0.1" value="0"><span class="val" id="cr-azv">0.0</span></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="controls" style="margin-top:14px">
+            <div class="ctrl"><label><span class="vv">B</span> &nbsp;x</label><div class="row">
+              <input type="range" id="cr-bx" min="-5" max="5" step="0.1" value="-1"><span class="val" id="cr-bxv">-1.0</span></div></div>
+            <div class="ctrl"><label><span class="vv">B</span> &nbsp;y</label><div class="row">
+              <input type="range" id="cr-by" min="-5" max="5" step="0.1" value="3"><span class="val" id="cr-byv">3.0</span></div></div>
+            <div class="ctrl"><label><span class="vv">B</span> &nbsp;z</label><div class="row">
+              <input type="range" id="cr-bz" min="-5" max="5" step="0.1" value="1"><span class="val" id="cr-bzv">1.0</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn gold" id="cr-spin">&#8635; Auto-rotate</button>
+        <div class="toggle-row">
+          <button class="toggle on" data-t="pgram">Parallelogram (area)</button>
+          <button class="toggle on" data-t="plane">Plane of A &amp; B</button>
+          <button class="toggle" data-t="swap">Show <span class="vv">B</span>&times;<span class="vv">A</span></button>
+        </div>
+      </div>
+      <div class="readout">
+        <div class="ro accent"><div class="k"><span class="vv">A</span>&times;<span class="vv">B</span></div><div class="v" id="cr-res">—</div></div>
+        <div class="ro"><div class="k">|<span class="vv">A</span>&times;<span class="vv">B</span>| = area</div><div class="v" id="cr-mag">—</div></div>
+        <div class="ro"><div class="k"><i>&theta;</i> between</div><div class="v" id="cr-th">—</div></div>
+        <div class="ro"><div class="k"><span class="vv">A</span>&middot;(<span class="vv">A</span>&times;<span class="vv">B</span>)</div><div class="v" id="cr-chk">—</div></div>
+      </div>
+      <div class="legend">
+        <span><i style="background:#15724F"></i><span class="vv">A</span></span>
+        <span><i style="background:#2E6FB7"></i><span class="vv">B</span></span>
+        <span><i style="background:#7A4FB5"></i><span class="vv">A</span>&times;<span class="vv">B</span></span>
+        <span><i style="background:#D94F4F"></i><span class="vv">B</span>&times;<span class="vv">A</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h4 style="margin-top:0">Worked example</h4>
+      <p style="font-size:.93rem;margin:0 0 8px"><span class="m"><span class="vv">A</span> = &lang;2, 3, 4&rang;</span>,
+        <span class="m"><span class="vv">B</span> = &lang;5, &minus;1, 2&rang;</span></p>
+      <span class="work">î: (3)(2) − (4)(−1) = 6 + 4 = 10</span>
+      <span class="work">ĵ: −[(2)(2) − (4)(5)] = −[4 − 20] = 16</span>
+      <span class="work"><span class="hh">k</span>: (2)(−1) − (3)(5) = −2 − 15 = −17</span>
+      <span class="work">A×B = ⟨10, 16, −17⟩</span>
+      <span class="work">check: A·(A×B) = 20 + 48 − 68 = 0 ✓</span>
+    </div>
+    <div class="card tint">
+      <h4 style="margin-top:0">Dot vs cross at a glance</h4>
+      <table style="margin:0">
+        <thead><tr><th></th><th>Dot</th><th>Cross</th></tr></thead>
+        <tbody>
+          <tr><td>Result</td><td>scalar</td><td>vector</td></tr>
+          <tr><td>Formula</td><td class="mono">AB cos&theta;</td><td class="mono">AB sin&theta;</td></tr>
+          <tr><td>Max at</td><td>&theta; = 0&deg;</td><td>&theta; = 90&deg;</td></tr>
+          <tr><td>Zero at</td><td>&theta; = 90&deg;</td><td>&theta; = 0&deg; or 180&deg;</td></tr>
+          <tr><td>Order</td><td>commutes</td><td>flips sign</td></tr>
+          <tr><td>Dimensions</td><td>any</td><td>3D only</td></tr>
+          <tr><td>Physics</td><td>work, power, flux</td><td>torque, angular momentum, Lorentz force</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="tag">Physics uses of the cross product</span>
+    Torque <span class="m"><span class="vv">&tau;</span> = <span class="vv">r</span> &times; <span class="vv">F</span></span> &mdash; which is why pushing a door at
+    its hinge (parallel <span class="m"><span class="vv">r</span></span> and <span class="m"><span class="vv">F</span></span>) does nothing.
+    Angular momentum <span class="m"><span class="vv">L</span> = <span class="vv">r</span> &times; <span class="vv">p</span></span>. Magnetic force
+    <span class="m"><span class="vv">F</span> = q<span class="vv">v</span> &times; <span class="vv">B</span></span>, the reason charged particles spiral in a field.
+  </div>
+</section>
+
+<!-- ================= SECTION 5 ================= -->
+<section class="sec" id="s5">
+  <div class="sec-head">
+    <div class="sec-num">05</div>
+    <div>
+      <div class="kicker">Section Five</div>
+      <h2>Vectors in Space</h2>
+    </div>
+    <div class="sec-illo"><svg viewBox="0 0 180 120">
+  <path d="M90 100 L30 108" stroke="#9FC6B4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M90 100 L166 86" stroke="#9FC6B4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M90 100 L90 18" stroke="#9FC6B4" stroke-width="3" stroke-linecap="round"/>
+  <text x="18" y="112" font-size="10" font-weight="700" fill="#5E8C78" font-family="monospace">y</text>
+  <text x="168" y="84" font-size="10" font-weight="700" fill="#5E8C78" font-family="monospace">x</text>
+  <text x="84" y="14" font-size="10" font-weight="700" fill="#5E8C78" font-family="monospace">z</text>
+  <path d="M90 100 L132 46" stroke="#4FB3E8" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M132 46 l-13 2.5 M132 46 l-2.5 13" stroke="#4FB3E8" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M90 100 L124 92" stroke="#F08A3C" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+  <path d="M124 92 L132 46" stroke="#F08A3C" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/>
+  <g transform="translate(126,34) rotate(-38)">
+    <path d="M0 0 L34 11 L0 22 L7 11 Z" fill="#FFF3D0" stroke="#C79A18" stroke-width="2.4"
+      stroke-linejoin="round"/>
+    <path d="M0 0 L7 11 L0 22" fill="none" stroke="#C79A18" stroke-width="2"/>
+  </g>
+  <circle cx="90" cy="100" r="5" fill="#0B3D2E"/>
+</svg></div>
+  </div>
+  <div class="rule"></div>
+
+  <p>Everything so far generalises to three dimensions by adding one more axis and one more component.
+    The algebra barely changes; what changes is that you can no longer rely on a flat sketch, so the
+    <span class="mk b"><strong>component method becomes essential</strong></span> rather than merely convenient.</p>
+
+  <h3>The right&#8209;handed coordinate system</h3>
+  <p>By convention the three axes form a <strong>right&#8209;handed</strong> set: curling the fingers of your
+    right hand from the <span class="m">+x</span> axis toward the <span class="m">+y</span> axis makes your
+    thumb point along <span class="m">+z</span>. Equivalently
+    <span class="m">&icirc; &times; &jcirc; = <span class="hh">k</span></span>. The unit vectors along the axes are</p>
+
+  <div class="formula">
+    <div class="flabel">Unit vectors and component form</div>
+    <div class="eq">
+      &icirc; = &lang;1,0,0&rang;&nbsp;&nbsp;&jcirc; = &lang;0,1,0&rang;&nbsp;&nbsp;<span class="hh">k</span> = &lang;0,0,1&rang;<br><br>
+      <span class="vv">A</span> = A<sub>x</sub>&icirc; + A<sub>y</sub>&jcirc; + A<sub>z</sub><span class="hh">k</span> = &lang; A<sub>x</sub>, A<sub>y</sub>, A<sub>z</sub> &rang;<br>
+      |<span class="vv">A</span>| = &radic;( A<sub>x</sub><sup>2</sup> + A<sub>y</sub><sup>2</sup> + A<sub>z</sub><sup>2</sup> )<span class="hl">&nbsp;&nbsp;3D Pythagoras</span>
+    </div>
+    <div class="note">The magnitude formula is just Pythagoras applied twice: once in the
+      <span class="m">xy</span> plane to get the diagonal
+      <span class="m">&radic;(A<sub>x</sub><sup>2</sup>+A<sub>y</sub><sup>2</sup>)</span>, then again with
+      <span class="m">A<sub>z</sub></span>.</div>
+  </div>
+
+  <h3>Direction in three dimensions &mdash; direction cosines</h3>
+  <p>A single angle cannot pin down a direction in space. Instead we give the three angles
+    <span class="m">&alpha;, &beta;, &gamma;</span> that the vector makes with the
+    <span class="m">+x, +y, +z</span> axes. Their cosines are the <strong>direction cosines</strong>, and they
+    are exactly the components of the unit vector.</p>
+
+  <div class="formula">
+    <div class="flabel">Direction cosines</div>
+    <div class="eq">
+      cos &alpha; = A<sub>x</sub>/|<span class="vv">A</span>|&nbsp;&nbsp;&nbsp;cos &beta; = A<sub>y</sub>/|<span class="vv">A</span>|&nbsp;&nbsp;&nbsp;cos &gamma; = A<sub>z</sub>/|<span class="vv">A</span>|<br><br>
+      cos<sup>2</sup>&alpha; + cos<sup>2</sup>&beta; + cos<sup>2</sup>&gamma; = 1<span class="hl">&nbsp;&nbsp;always &mdash; a built-in check</span>
+    </div>
+    <div class="note">So <span class="m">&Acirc; = &lang;cos&alpha;, cos&beta;, cos&gamma;&rang;</span>: a unit
+      vector <em>is</em> its own list of direction cosines.</div>
+  </div>
+
+  <div class="demo" id="demo-3d">
+    <div class="demo-head">
+      <span class="t">&#9679; Live: 3D vector explorer</span>
+      <span class="hint">Drag to orbit &bull; sliders set components</span>
+    </div>
+    <div class="demo-body">
+      <canvas id="cv-3d" width="880" height="520"></canvas>
+      <div class="controls">
+        <div class="ctrl"><label>A<sub>x</sub></label><div class="row">
+          <input type="range" id="v3-x" min="-6" max="6" step="0.1" value="4"><span class="val" id="v3-xv">4.0</span></div></div>
+        <div class="ctrl"><label>A<sub>y</sub></label><div class="row">
+          <input type="range" id="v3-y" min="-6" max="6" step="0.1" value="3"><span class="val" id="v3-yv">3.0</span></div></div>
+        <div class="ctrl"><label>A<sub>z</sub></label><div class="row">
+          <input type="range" id="v3-z" min="-6" max="6" step="0.1" value="5"><span class="val" id="v3-zv">5.0</span></div></div>
+      </div>
+      <div class="controls">
+        <button class="btn gold" id="v3-spin">&#8635; Auto-rotate</button>
+        <button class="btn ghost" id="v3-view">Reset view</button>
+        <div class="toggle-row">
+          <button class="toggle on" data-t="box">Component box</button>
+          <button class="toggle on" data-t="proj">xy&#8209;plane shadow</button>
+          <button class="toggle" data-t="angles">Direction angles</button>
+          <button class="toggle" data-t="unitv">Unit vector</button>
+        </div>
+      </div>
+      <div class="readout">
+        <div class="ro accent"><div class="k">|<span class="vv">A</span>|</div><div class="v" id="v3-mag">—</div></div>
+        <div class="ro"><div class="k"><i>&alpha;</i> (from x)</div><div class="v" id="v3-al">—</div></div>
+        <div class="ro"><div class="k"><i>&beta;</i> (from y)</div><div class="v" id="v3-be">—</div></div>
+        <div class="ro"><div class="k"><i>&gamma;</i> (from z)</div><div class="v" id="v3-ga">—</div></div>
+        <div class="ro"><div class="k">Unit vector <i>&Acirc;</i></div><div class="v" id="v3-unit" style="font-size:.82rem">—</div></div>
+        <div class="ro"><div class="k">&Sigma;cos&sup2;</div><div class="v" id="v3-chk">—</div></div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="fun blue">
+    <span class="tagline">&#8599; Three numbers, one point</span>
+    <h4>A drone needs all three</h4>
+    <p>&ldquo;40 metres away&rdquo; is useless to a drone. It needs
+      <span class="m">&#10216;x, y, z&#10217;</span>: how far east, how far north, and how high. The magnitude
+      <span class="m">&#8730;(x&#178; + y&#178; + z&#178;)</span> is the straight&#8209;line distance, and the three
+      direction angles say which way to point. <span class="mk b">Drop the z and you fly into the ground.</span></p>
+    <svg class="scene" viewBox="0 0 560 220">
+      <rect x="0" y="0" width="560" height="220" rx="16" fill="#EDF6FD"/>
+      <path d="M80 176 L470 140" stroke="#AED3EA" stroke-width="2.5"/>
+      <path d="M80 176 L190 196" stroke="#AED3EA" stroke-width="2.5"/>
+      <path d="M470 140 L560 160" stroke="#AED3EA" stroke-width="2.5" opacity=".5"/>
+      <path d="M80 176 L80 40" stroke="#AED3EA" stroke-width="2.5"/>
+      <text x="474" y="134" font-size="13" font-weight="700" fill="#5A93B8" font-family="monospace">east (x)</text>
+      <text x="150" y="212" font-size="13" font-weight="700" fill="#5A93B8" font-family="monospace">north (y)</text>
+      <text x="62" y="34" font-size="13" font-weight="700" fill="#5A93B8" font-family="monospace">up (z)</text>
+      <path d="M80 176 L300 156" stroke="#F08A3C" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"/>
+      <path d="M300 156 L330 168" stroke="#F08A3C" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"/>
+      <path d="M330 168 L330 78" stroke="#2BA69E" stroke-width="5" stroke-dasharray="9 7" stroke-linecap="round"/>
+      <path d="M80 176 L330 78" stroke="#2B7FB0" stroke-width="8" stroke-linecap="round"/>
+      <path d="M330 78 l-22 2 M330 78 l-4 22" stroke="#2B7FB0" stroke-width="8" stroke-linecap="round"/>
+      <text x="150" y="110" font-size="15" font-weight="700" fill="#1F6490"
+        font-family="monospace" transform="rotate(-21 150 110)">|A| = 50 m</text>
+      <ellipse cx="80" cy="176" rx="34" ry="11" fill="#CFE6D7" stroke="#8FBBA1" stroke-width="2.5"/>
+      <text x="80" y="200" font-size="12" font-weight="700" fill="#5E8C78"
+        font-family="monospace" text-anchor="middle">pad</text>
+      <g transform="translate(330,78)">
+        <rect x="-16" y="-7" width="32" height="15" rx="7" fill="#3E4A54"/>
+        <circle cx="-2" cy="0" r="3.4" fill="#F2788F"/>
+        <path d="M-22 -10 L-6 -10 M6 -10 L22 -10" stroke="#3E4A54" stroke-width="3.4" stroke-linecap="round"/>
+        <ellipse cx="-22" cy="-13" rx="13" ry="3.4" fill="#8FC7E8" opacity=".9"/>
+        <ellipse cx="22" cy="-13" rx="13" ry="3.4" fill="#8FC7E8" opacity=".9"/>
+      </g>
+      <text x="356" y="64" font-size="13" font-weight="700" fill="#1F6490"
+        font-family="monospace">&#10216;30, 12, 38&#10217;</text>
+    </svg>
+    <div class="pills"><span class="pill2">x: east</span><span class="pill2">y: north</span>
+      <span class="pill2">z: altitude</span>
+      <span class="pill2">cos&#178;&#945;+cos&#178;&#946;+cos&#178;&#947; = 1</span></div>
+  </div>
+
+  <h3>All operations, in three dimensions</h3>
+  <table>
+    <thead><tr><th>Operation</th><th>Formula in 3D</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>Addition</td><td class="mono">&lang;Aₓ+Bₓ, A_y+B_y, A_z+B_z&rang;</td><td>vector</td></tr>
+      <tr><td>Subtraction</td><td class="mono">&lang;Aₓ&minus;Bₓ, A_y&minus;B_y, A_z&minus;B_z&rang;</td><td>vector</td></tr>
+      <tr><td>Scalar multiple</td><td class="mono">&lang;kAₓ, kA_y, kA_z&rang;</td><td>vector</td></tr>
+      <tr><td>Magnitude</td><td class="mono">&radic;(Aₓ² + A_y² + A_z²)</td><td>scalar</td></tr>
+      <tr><td>Dot product</td><td class="mono">AₓBₓ + A_yB_y + A_zB_z</td><td>scalar</td></tr>
+      <tr><td>Cross product</td><td class="mono">determinant of [î ĵ <span class="hh">k</span> ; A ; B]</td><td>vector &perp; to both</td></tr>
+      <tr><td>Angle between</td><td class="mono">cos&#8315;&sup1;( A&middot;B / (|A||B|) )</td><td>scalar</td></tr>
+      <tr><td>Scalar triple product</td><td class="mono">A&middot;(B&times;C)</td><td>scalar = volume of parallelepiped</td></tr>
+    </tbody>
+  </table>
+
+  <div class="grid2">
+    <div class="card tint">
+      <h4 style="margin-top:0">Worked example &mdash; full 3D analysis</h4>
+      <p style="font-size:.93rem;margin:0 0 8px">For <span class="m"><span class="vv">A</span> = 4&icirc; + 3&jcirc; + 5<span class="hh">k</span></span>:</p>
+      <span class="work">|A| = √(16 + 9 + 25) = √50 = 7.071</span>
+      <span class="work">cos α = 4/7.071 = 0.5657 → α = 55.6°</span>
+      <span class="work">cos β = 3/7.071 = 0.4243 → β = 64.9°</span>
+      <span class="work">cos γ = 5/7.071 = 0.7071 → γ = 45.0°</span>
+      <span class="work">check: 0.32 + 0.18 + 0.50 = 1.00 ✓</span>
+      <span class="work">Â = ⟨0.566, 0.424, 0.707⟩</span>
+    </div>
+    <div class="card">
+      <h4 style="margin-top:0">The scalar triple product</h4>
+      <p style="font-size:.93rem">Three vectors from a common point span a slanted box. Its volume is</p>
+      <div class="formula" style="margin:10px 0">
+        <div class="eq" style="font-size:.98rem">V = | <span class="vv">A</span> &middot; ( <span class="vv">B</span> &times; <span class="vv">C</span> ) |</div>
+      </div>
+      <p style="margin:0;font-size:.93rem">If the result is <strong>zero</strong>, the box has collapsed flat
+        &mdash; the three vectors are <strong>coplanar</strong>. That is the standard test for whether three
+        vectors in space lie in a single plane.</p>
+    </div>
+  </div>
+
+  <div class="callout key">
+    <span class="tag">Position, displacement, distance</span>
+    A point <span class="m">P(x, y, z)</span> has position vector
+    <span class="m"><span class="vv">r</span> = x&icirc; + y&jcirc; + z<span class="hh">k</span></span> drawn from the origin. The displacement from
+    <span class="m">P<sub>1</sub></span> to <span class="m">P<sub>2</sub></span> is
+    <span class="m"><span class="vv">r</span><sub>2</sub> &minus; <span class="vv">r</span><sub>1</sub></span>, and its magnitude is the familiar
+    3D distance formula
+    <span class="m">&radic;((x<sub>2</sub>&minus;x<sub>1</sub>)<sup>2</sup> + (y<sub>2</sub>&minus;y<sub>1</sub>)<sup>2</sup> + (z<sub>2</sub>&minus;z<sub>1</sub>)<sup>2</sup>)</span>.
+  </div>
+</section>
+
+<!-- ================= QUIZ ================= -->
+<section class="sec" id="quiz">
+  <div class="quiz">
+    <div class="quiz-top">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <path d="M18 100 L88 36" stroke="#FFC94A" stroke-width="12" stroke-linecap="round"/>
+        <path d="M88 36 l-26 2 M88 36 l-2 26" stroke="#FFC94A" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="52" cy="66" r="24" fill="#FFF3D0" stroke="#C79A18" stroke-width="3.4"/>
+        <circle cx="44" cy="61" r="5" fill="#06281C"/><circle cx="61" cy="61" r="5" fill="#06281C"/>
+        <path d="M43 76 q9 9 18 0" stroke="#06281C" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+        <path d="M88 86 l10 -26 7 3 -10 26 -8 4z" fill="#F2788F" stroke="#C04A63" stroke-width="2.4"
+          stroke-linejoin="round"/>
+      </svg>
+      <div>
+        <h3 style="font-size:1.5rem;margin:0">Check Yourself</h3>
+        <p style="color:var(--rg-200);margin:6px 0 0">Eight questions across the whole unit.
+          Pick an answer to see the reasoning.</p>
+      </div>
+    </div>
+    <div style="height:20px"></div>
+    <div id="quiz-holder"></div>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:18px">
+      <button class="btn gold" id="quiz-reset">Reset all</button>
+      <div style="font-family:var(--mono);font-size:.9rem;color:var(--gold-soft)" id="quiz-score">0 / 8 answered</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="summary" style="padding-top:30px">
+  <h3>One&#8209;page summary</h3>
+  <table>
+    <thead><tr><th>Topic</th><th>Key formula</th><th>Remember</th></tr></thead>
+    <tbody>
+      <tr><td>Resolution</td><td class="mono">Aₓ = A cos&theta;, A_y = A sin&theta;</td><td>&theta; from +x, counter-clockwise</td></tr>
+      <tr><td>Magnitude</td><td class="mono">|A| = &radic;(Aₓ² + A_y²)</td><td>never negative</td></tr>
+      <tr><td>Direction</td><td class="mono">&theta;_ref = tan&#8315;&sup1;|A_y/Aₓ|</td><td>fix the quadrant from the signs</td></tr>
+      <tr><td>Addition (cosine law)</td><td class="mono">R = &radic;(A²+B²+2AB cos&theta;)</td><td><strong>plus</strong> when &theta; is the enclosed angle</td></tr>
+      <tr><td>Subtraction</td><td class="mono">R = &radic;(A²+B²&minus;2AB cos&theta;)</td><td><span class="vv">A</span>&minus;<span class="vv">B</span> points to the tip of <span class="vv">A</span></td></tr>
+      <tr><td>Components</td><td class="mono"><span class="vv">R</span> = (&Sigma;Aₓ)&icirc; + (&Sigma;A_y)&jcirc;</td><td>tabulate, then total</td></tr>
+      <tr><td>Scalar multiple</td><td class="mono">|k<span class="vv">A</span>| = |k||<span class="vv">A</span>|</td><td>negative k reverses the arrow</td></tr>
+      <tr><td>Dot product</td><td class="mono">A&middot;B = AB cos&theta; = &Sigma;AᵢBᵢ</td><td>zero &rarr; perpendicular</td></tr>
+      <tr><td>Cross product</td><td class="mono">|A&times;B| = AB sin&theta;</td><td>zero &rarr; parallel; right-hand rule</td></tr>
+      <tr><td>3D direction</td><td class="mono">cos&sup2;&alpha;+cos&sup2;&beta;+cos&sup2;&gamma; = 1</td><td>use it to check your work</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div><!-- /wrap -->
+
+<footer>
+  <div class="inner">
+    <div><b>Vector Operations &mdash; A Visual Guide</b><br>
+      Representation &bull; Addition &bull; Subtraction &bull; Multiplication &bull; Space</div>
+    <div style="text-align:right">Built with HTML, CSS and JavaScript.<br>
+      All diagrams drawn live on canvas &mdash; nothing is a static image.</div>
+  </div>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+'use strict';
+/* ============================================================
+   SHARED CANVAS LIBRARY
+   ============================================================ */
+const C={green:'#15724F',greenD:'#0B3D2E',greenL:'#6BCC9F',pale:'#D6F2E3',
+  gold:'#C9A227',goldL:'#F3E3AE',blue:'#2E6FB7',coral:'#D94F4F',violet:'#7A4FB5',
+  ink:'#0C1A14',grid:'#E3F2EA',grid5:'#C6E6D6',axis:'#8FB8A6'};
+const TAU=Math.PI*2, D2R=Math.PI/180, R2D=180/Math.PI;
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+const f2=n=>(Math.round(n*100)/100).toFixed(2);
+const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+const norm360=a=>((a%360)+360)%360;
+
+function arrowPx(ctx,p,q,color,o){
+  o=o||{};
+  const dx=q.x-p.x,dy=q.y-p.y,L=Math.hypot(dx,dy);
+  if(L<0.5)return;
+  const w=o.w||3.2, hl=Math.min(o.hl||14,L*0.42), hw=o.hw||(hl*0.62);
+  const ux=dx/L,uy=dy/L, bx=q.x-ux*hl, by=q.y-uy*hl;
+  ctx.save();
+  ctx.globalAlpha=o.alpha==null?1:o.alpha;
+  ctx.strokeStyle=color;ctx.lineWidth=w;ctx.lineCap='round';
+  if(o.dash)ctx.setLineDash(o.dash);
+  ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(bx,by);ctx.stroke();
+  ctx.setLineDash([]);
+  if(o.noHead!==true){
+    ctx.beginPath();ctx.moveTo(q.x,q.y);
+    ctx.lineTo(bx-uy*hw/2,by+ux*hw/2);
+    ctx.lineTo(bx+uy*hw/2,by-ux*hw/2);
+    ctx.closePath();ctx.fillStyle=color;ctx.fill();
+  }
+  if(o.label){
+    const t=o.lt==null?0.55:o.lt;
+    const mx=p.x+dx*t,my=p.y+dy*t, off=o.loff==null?17:o.loff;
+    let nx=-uy*off, ny=ux*off;
+    if(o.lside===-1){nx=-nx;ny=-ny;}
+    labelPx(ctx,o.label,mx+nx,my+ny,color,o.lbg);
+  }
+  ctx.restore();
+}
+function labelPx(ctx,txt,x,y,color,bg){
+  ctx.save();
+  ctx.font='600 13.5px "JetBrains Mono",monospace';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(txt).width+9;
+  ctx.fillStyle=bg||'rgba(255,255,255,.86)';
+  if(bg!==false){ctx.beginPath();ctx.roundRect(x-w/2,y-10,w,20,6);ctx.fill();}
+  ctx.fillStyle=color;ctx.fillText(txt,x,y+0.5);
+  ctx.restore();
+}
+function dotPx(ctx,p,color,r){
+  ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,r||4.5,0,TAU);
+  ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+}
+function handlePx(ctx,p,color){
+  ctx.save();
+  ctx.beginPath();ctx.arc(p.x,p.y,9,0,TAU);
+  ctx.fillStyle='rgba(255,255,255,.75)';ctx.fill();
+  ctx.strokeStyle=color;ctx.lineWidth=2.4;ctx.stroke();
+  ctx.beginPath();ctx.arc(p.x,p.y,3.1,0,TAU);ctx.fillStyle=color;ctx.fill();
+  ctx.restore();
+}
+if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    this.beginPath();this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);
+    this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);
+    this.closePath();return this;};
+}
+
+/* --- 2D stage ------------------------------------------------ */
+function stage(id,cfg){
+  const cv=document.getElementById(id);
+  if(!cv)return null;
+  const ctx=cv.getContext('2d');
+  const aspect=cv.height/cv.width;
+  const S={cv,ctx,W:0,H:0,ox:0,oy:0,scale:30,cfg};
+  S.tp=p=>({x:S.ox+p.x*S.scale,y:S.oy-p.y*S.scale});
+  S.tu=p=>({x:(p.x-S.ox)/S.scale,y:(S.oy-p.y)/S.scale});
+  S.arrow=(a,b,c,o)=>arrowPx(ctx,S.tp(a),S.tp(b),c,o);
+  S.dot=(a,c,r)=>dotPx(ctx,S.tp(a),c,r);
+  S.handle=(a,c)=>handlePx(ctx,S.tp(a),c);
+  S.label=(txt,a,c,bg)=>labelPx(ctx,txt,S.tp(a).x,S.tp(a).y,c,bg);
+  S.clear=()=>{ctx.clearRect(0,0,S.W,S.H);};
+  S.grid=function(o){
+    o=o||{};
+    const x0=-S.ox/S.scale, x1=(S.W-S.ox)/S.scale;
+    const y0=-(S.H-S.oy)/S.scale, y1=S.oy/S.scale;
+    ctx.save();ctx.lineWidth=1;
+    for(let x=Math.ceil(x0);x<=x1;x++){
+      ctx.strokeStyle=(x%5===0)?C.grid5:C.grid;
+      const px=S.tp({x,y:0}).x;ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,S.H);ctx.stroke();}
+    for(let y=Math.ceil(y0);y<=y1;y++){
+      ctx.strokeStyle=(y%5===0)?C.grid5:C.grid;
+      const py=S.tp({x:0,y}).y;ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(S.W,py);ctx.stroke();}
+    // axes
+    ctx.strokeStyle=C.axis;ctx.lineWidth=1.8;
+    ctx.beginPath();ctx.moveTo(0,S.oy);ctx.lineTo(S.W,S.oy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(S.ox,0);ctx.lineTo(S.ox,S.H);ctx.stroke();
+    ctx.fillStyle=C.axis;ctx.font='600 12px "JetBrains Mono",monospace';
+    ctx.textAlign='right';ctx.fillText('+x',S.W-8,S.oy-8);
+    ctx.textAlign='left';ctx.fillText('+y',S.ox+8,14);
+    if(o.ticks!==false){
+      ctx.textAlign='center';ctx.fillStyle='#A8C9B9';ctx.font='500 10px "JetBrains Mono",monospace';
+      for(let x=Math.ceil(x0);x<=x1;x++){if(x%5===0&&x!==0){const px=S.tp({x,y:0}).x;
+        ctx.fillText(x,px,S.oy+15);}}
+      ctx.textAlign='right';
+      for(let y=Math.ceil(y0);y<=y1;y++){if(y%5===0&&y!==0){const py=S.tp({x:0,y}).y;
+        ctx.fillText(y,S.ox-6,py+4);}}
+    }
+    ctx.restore();
+  };
+  S.arc=function(center,r,a0,a1,color,txt,o){
+    o=o||{};
+    const c=S.tp(center);
+    ctx.save();ctx.strokeStyle=color;ctx.lineWidth=o.w||2;
+    if(o.dash)ctx.setLineDash(o.dash);
+    ctx.beginPath();ctx.arc(c.x,c.y,r,-a0,-a1,a1>a0);ctx.stroke();
+    ctx.setLineDash([]);
+    if(txt){
+      const am=(a0+a1)/2;
+      labelPx(ctx,txt,c.x+Math.cos(am)*(r+20),c.y-Math.sin(am)*(r+20),color);
+    }
+    ctx.restore();
+  };
+  S.quadTint=function(){
+    ctx.save();
+    const q=[[1,1,'I'],[-1,1,'II'],[-1,-1,'III'],[1,-1,'IV']];
+    ctx.font='700 15px Fraunces,serif';ctx.fillStyle='rgba(21,114,79,.12)';
+    ctx.textAlign='center';
+    q.forEach(([sx,sy,n])=>{
+      ctx.fillText(n,S.ox+sx*(S.W*0.26),S.oy-sy*(S.H*0.3));
+    });
+    ctx.restore();
+  };
+
+  function resize(){
+    const w=Math.max(260,cv.clientWidth||cv.parentNode.clientWidth||880);
+    const h=Math.round(w*aspect);
+    const dpr=Math.min(window.devicePixelRatio||1,2.5);
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    S.W=w;S.H=h;
+    cfg.layout(S);
+    cfg.draw(S);
+  }
+  S.resize=resize;
+  // dragging
+  if(cfg.handles){
+    let active=null;
+    const pos=e=>{const r=cv.getBoundingClientRect();
+      return {x:e.clientX-r.left,y:e.clientY-r.top};};
+    const pick=p=>{
+      const hs=cfg.handles(S);let best=null,bd=26;
+      hs.forEach(h=>{const q=S.tp(h.p);const d=Math.hypot(q.x-p.x,q.y-p.y);
+        if(d<bd){bd=d;best=h;}});
+      return best;
+    };
+    cv.addEventListener('pointerdown',e=>{
+      const p=pos(e);active=pick(p);
+      if(active){cv.setPointerCapture(e.pointerId);cfg.onDrag(S,active,S.tu(p));cfg.draw(S);e.preventDefault();}
+    });
+    cv.addEventListener('pointermove',e=>{
+      const p=pos(e);
+      if(active){cfg.onDrag(S,active,S.tu(p));cfg.draw(S);e.preventDefault();}
+      else cv.style.cursor=pick(p)?'grab':'crosshair';
+    });
+    const up=e=>{if(active){active=null;cv.style.cursor='crosshair';}};
+    cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  }
+  window.addEventListener('resize',resize);
+  requestAnimationFrame(resize);
+  return S;
+}
+
+/* --- 3D stage ------------------------------------------------ */
+function stage3d(id,cfg){
+  const cv=document.getElementById(id);
+  if(!cv)return null;
+  const ctx=cv.getContext('2d');
+  const aspect=cv.height/cv.width;
+  const S={cv,ctx,W:0,H:0,yaw:-0.62,pitch:0.42,scale:34,cx:0,cy:0,cfg};
+  S.p3=function(p){
+    const cy=Math.cos(S.yaw),sy=Math.sin(S.yaw);
+    const x1=p.x*cy-p.y*sy, y1=p.x*sy+p.y*cy;
+    const cp=Math.cos(S.pitch),sp=Math.sin(S.pitch);
+    return {x:S.cx+x1*S.scale, y:S.cy-(p.z*cp-y1*sp)*S.scale, d:y1*cp+p.z*sp};
+  };
+  S.arrow3=(a,b,c,o)=>arrowPx(ctx,S.p3(a),S.p3(b),c,o);
+  S.line3=function(a,b,color,o){o=o||{};const p=S.p3(a),q=S.p3(b);
+    ctx.save();ctx.strokeStyle=color;ctx.lineWidth=o.w||1.4;
+    ctx.globalAlpha=o.alpha==null?1:o.alpha;
+    if(o.dash)ctx.setLineDash(o.dash);
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();ctx.restore();};
+  S.poly3=function(pts,fill,stroke,alpha){
+    ctx.save();ctx.beginPath();
+    pts.forEach((p,i)=>{const q=S.p3(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+    ctx.closePath();
+    if(fill){ctx.globalAlpha=alpha==null?.2:alpha;ctx.fillStyle=fill;ctx.fill();}
+    if(stroke){ctx.globalAlpha=1;ctx.strokeStyle=stroke;ctx.lineWidth=1.4;ctx.setLineDash([4,4]);ctx.stroke();}
+    ctx.restore();};
+  S.label3=(t,p,c)=>{const q=S.p3(p);labelPx(ctx,t,q.x,q.y,c);};
+  S.axes3=function(R){
+    const ax=[[{x:R,y:0,z:0},'+x',C.green],[{x:0,y:R,z:0},'+y',C.blue],[{x:0,y:0,z:R},'+z',C.violet]];
+    // negative stubs
+    ax.forEach(a=>{S.line3({x:-a[0].x*.55,y:-a[0].y*.55,z:-a[0].z*.55},{x:0,y:0,z:0},'#C6E6D6',{dash:[4,4],w:1.3});});
+    // floor grid
+    ctx.save();
+    const gstep=Math.max(1,Math.round(R/3));for(let i=-R;i<=R;i+=gstep){
+      S.line3({x:i,y:-R,z:0},{x:i,y:R,z:0},'#EAF7F0',{w:1});
+      S.line3({x:-R,y:i,z:0},{x:R,y:i,z:0},'#EAF7F0',{w:1});
+    }
+    ctx.restore();
+    ax.forEach(a=>{
+      arrowPx(ctx,S.p3({x:0,y:0,z:0}),S.p3(a[0]),'#9FC6B4',{w:1.8,hl:10});
+      S.label3(a[1],{x:a[0].x*1.12,y:a[0].y*1.12,z:a[0].z*1.12},a[2]);
+    });
+    dotPx(ctx,S.p3({x:0,y:0,z:0}),C.greenD,4);
+  };
+  S.raw=function(p){
+    const cy=Math.cos(S.yaw),sy=Math.sin(S.yaw);
+    const x1=p.x*cy-p.y*sy, y1=p.x*sy+p.y*cy;
+    const cp=Math.cos(S.pitch),sp=Math.sin(S.pitch);
+    return {x:x1,y:-(p.z*cp-y1*sp)};
+  };
+  S.fit=function(pts,fx,fy){
+    let xs=[],ys=[];
+    pts.forEach(p=>{const q=S.raw(p);xs.push(q.x);ys.push(q.y);});
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const w=Math.max(0.5,x1-x0), h=Math.max(0.5,y1-y0);
+    S.scale=Math.min(S.W*(fx||0.82)/w, S.H*(fy||0.80)/h);
+    S.cx=S.W/2-(x0+x1)/2*S.scale;
+    S.cy=S.H/2+(y0+y1)/2*S.scale*-1+ (y0+y1)*S.scale/2*0; // centre vertically
+    S.cy=S.H/2-(y0+y1)/2*S.scale;
+  };
+  S.clear=()=>ctx.clearRect(0,0,S.W,S.H);
+  function resize(){
+    const w=Math.max(260,cv.clientWidth||880);
+    const h=Math.round(w*aspect);
+    const dpr=Math.min(window.devicePixelRatio||1,2.5);
+    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+    cv.style.height=h+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    S.W=w;S.H=h;S.cx=w/2;S.cy=h*0.56;
+    S.scale=Math.min(w,h*1.5)/(cfg.span||20);
+    cfg.draw(S);
+  }
+  S.resize=resize;
+  let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';});
+  cv.addEventListener('pointermove',e=>{
+    if(!drag)return;
+    S.yaw+=(e.clientX-drag.x)*0.009;
+    S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch+(e.clientY-drag.y)*0.007));
+    drag={x:e.clientX,y:e.clientY};cfg.draw(S);e.preventDefault();});
+  const up=()=>{drag=null;cv.style.cursor='grab';};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.style.cursor='grab';
+  window.addEventListener('resize',resize);
+  requestAnimationFrame(resize);
+  return S;
+}
+
+/* toggle helper */
+function toggles(root,init){
+  const st=Object.assign({},init);
+  document.querySelectorAll('#'+root+' .toggle').forEach(b=>{
+    const k=b.dataset.t;
+    st[k]=b.classList.contains('on');
+    b.addEventListener('click',()=>{
+      b.classList.toggle('on');st[k]=b.classList.contains('on');
+      if(st.__cb)st.__cb();
+    });
+  });
+  return st;
+}
+
+/* ============================================================
+   HERO VECTOR FIELD
+   ============================================================ */
+(function(){
+  const g=document.getElementById('heroField');
+  if(!g)return;
+  let s='';
+  for(let i=0;i<64;i++){
+    const x=40+Math.random()*1120, y=20+Math.random()*380;
+    const a=Math.atan2(210-y,620-x)+ (Math.random()-0.5)*1.5;
+    const L=22+Math.random()*44;
+    s+='<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+Math.cos(a)*L).toFixed(1)+
+       '" y2="'+(y+Math.sin(a)*L).toFixed(1)+'" opacity="'+(0.25+Math.random()*0.65).toFixed(2)+'"/>';
+  }
+  g.innerHTML=s;
+})();
+
+/* ============================================================
+   DEMO 1 — REPRESENTATION
+   ============================================================ */
+(function(){
+  const st=toggles('demo-rep',{});
+  let mag=6.4, ang=38;
+  const S=stage('cv-rep',{
+    layout(S){S.scale=Math.min(S.W/23,S.H/13);S.ox=S.W*0.5;S.oy=S.H*0.53;},
+    handles(S){const a=ang*D2R;return [{id:'A',p:{x:mag*Math.cos(a),y:mag*Math.sin(a)}}];},
+    onDrag(S,h,u){
+      mag=Math.max(0.6,Math.min(9.5,Math.hypot(u.x,u.y)));
+      ang=norm360(Math.atan2(u.y,u.x)*R2D);
+      document.getElementById('rep-mag').value=mag.toFixed(1);
+      document.getElementById('rep-ang').value=Math.round(ang);
+      sync();
+    },
+    draw(S){
+      const ctx=S.ctx,a=ang*D2R;
+      const A={x:mag*Math.cos(a),y:mag*Math.sin(a)};
+      S.clear();S.grid();S.quadTint();
+      if(st.comp){
+        // rectangle
+        ctx.save();
+        const o=S.tp({x:0,y:0}),p=S.tp(A);
+        ctx.fillStyle='rgba(201,162,39,.09)';
+        ctx.fillRect(o.x,o.y,p.x-o.x,p.y-o.y);
+        ctx.restore();
+        S.arrow({x:0,y:0},{x:A.x,y:0},C.gold,{w:2.4,dash:[7,5],label:'Ax = '+f2(A.x),lside:A.y>0?-1:1,loff:19});
+        S.arrow({x:A.x,y:0},A,C.gold,{w:2.4,dash:[7,5],label:'Ay = '+f2(A.y),loff:A.x>0?-22:22,lside:A.x>0?-1:1});
+      }
+      if(st.neg)S.arrow({x:0,y:0},{x:-A.x,y:-A.y},C.coral,{w:3,label:'-A',alpha:.9});
+      if(st.unit){
+        const u={x:Math.cos(a),y:Math.sin(a)};
+        S.arrow({x:0,y:0},u,C.blue,{w:5,hl:12,label:'<span class="hh">A</span>',lt:1.0,loff:-20});
+      }
+      if(st.arc){
+        S.arc({x:0,y:0},Math.min(58,S.scale*2.2),0,a,C.greenL,'θ = '+f1(ang)+'°',{w:2.4});
+      }
+      S.arrow({x:0,y:0},A,C.green,{w:4.4,hl:18,label:'A  ('+f1(mag)+' @ '+f1(ang)+'°)',lt:.62,loff:24});
+      S.handle(A,C.green);
+      S.dot({x:0,y:0},C.greenD,5);
+      labelPx(ctx,'tail',S.tp({x:0,y:0}).x-26,S.tp({x:0,y:0}).y+20,'#7FA392');
+      labelPx(ctx,'head',S.tp(A).x+30,S.tp(A).y-16,'#7FA392');
+    }
+  });
+  st.__cb=()=>S.cfg.draw(S);
+  function sync(){
+    const a=ang*D2R, ax=mag*Math.cos(a), ay=mag*Math.sin(a);
+    set('rep-mag-v',f1(mag));set('rep-ang-v',Math.round(ang)+'°');
+    set('ro-mag',f2(mag));set('ro-ax',f2(ax));set('ro-ay',f2(ay));
+    set('ro-th',f1(ang)+'°');
+    const q=(ax>=0&&ay>=0)?'I':(ax<0&&ay>=0)?'II':(ax<0&&ay<0)?'III':'IV';
+    set('ro-quad',q);
+    const b=norm360(90-ang);
+    set('ro-bear',('00'+Math.round(b)).slice(-3)+'°');
+    let qb;
+    if(b<=90)qb='N'+f1(b)+'°E';
+    else if(b<=180)qb='S'+f1(180-b)+'°E';
+    else if(b<=270)qb='S'+f1(b-180)+'°W';
+    else qb='N'+f1(360-b)+'°W';
+    set('ro-qb',qb);
+    S.cfg.draw(S);
+  }
+  document.getElementById('rep-mag').addEventListener('input',e=>{mag=+e.target.value;sync();});
+  document.getElementById('rep-ang').addEventListener('input',e=>{ang=+e.target.value;sync();});
+  sync();
+})();
+
+/* ============================================================
+   DEMO 2 — PARALLELOGRAM
+   ============================================================ */
+(function(){
+  const st=toggles('demo-para',{});
+  let A={x:5.2,y:1.1}, B={x:2.0,y:4.6};
+  let anim=null;
+  const S=stage('cv-para',{
+    layout(S){S.scale=Math.min(S.W/19,S.H/11);S.ox=S.W*0.16;S.oy=S.H*0.80;},
+    handles(){return [{id:'A',p:A},{id:'B',p:B}];},
+    onDrag(S,h,u){
+      const v={x:Math.max(-7,Math.min(11,u.x)),y:Math.max(-3,Math.min(8,u.y))};
+      if(h.id==='A')A=v;else B=v;
+      readout();S.cfg.draw(S);
+    },
+    draw(S){
+      const ctx=S.ctx;S.clear();S.grid();
+      const R={x:A.x+B.x,y:A.y+B.y};
+      const t=anim?anim.t:1;
+      const seg=(v,f)=>({x:v.x*f,y:v.y*f});
+      const ph=x=>Math.max(0,Math.min(1,(t-x)/0.25));
+      const fa=anim?ph(0):1, fb=anim?ph(0.25):1, fc=anim?ph(0.5):1, fr=anim?ph(0.75):1;
+      if(st.pgram&&fc>0){
+        ctx.save();
+        ctx.fillStyle='rgba(107,204,159,.14)';
+        ctx.beginPath();
+        [{x:0,y:0},A,R,B].forEach((p,i)=>{const q=S.tp(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+        ctx.closePath();ctx.globalAlpha=fc;ctx.fill();ctx.restore();
+        S.arrow(A,{x:A.x+(R.x-A.x)*fc,y:A.y+(R.y-A.y)*fc},C.greenL,{w:2,dash:[6,5],noHead:true,alpha:.95});
+        S.arrow(B,{x:B.x+(R.x-B.x)*fc,y:B.y+(R.y-B.y)*fc},C.greenL,{w:2,dash:[6,5],noHead:true,alpha:.95});
+      }
+      if(st.tri){
+        S.arrow(A,{x:A.x+B.x*fb,y:A.y+B.y*fb},C.blue,{w:2.6,dash:[5,4],alpha:.65,label:'B (moved)',loff:-18});
+      }
+      if(st.angle&&fb>0){
+        const a0=Math.atan2(A.y,A.x),a1=Math.atan2(B.y,B.x);
+        let d=a1-a0;while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;
+        S.arc({x:0,y:0},Math.min(62,S.scale*1.5),a0,a0+d,C.gold,'θ='+f1(Math.abs(d)*R2D)+'°',{w:2.3});
+      }
+      if(fa>0)S.arrow({x:0,y:0},seg(A,fa),C.green,{w:4.2,hl:17,label:'A',lt:.5,loff:20});
+      if(fb>0)S.arrow({x:0,y:0},seg(B,fb),C.blue,{w:4.2,hl:17,label:'B',lt:.5,loff:-20});
+      if(fr>0)S.arrow({x:0,y:0},seg(R,fr),C.gold,{w:5,hl:20,label:'R = A + B',lt:.74,loff:22,lside:-1});
+      S.handle(A,C.green);S.handle(B,C.blue);
+      S.dot({x:0,y:0},C.greenD,5);
+    }
+  });
+  st.__cb=()=>S.cfg.draw(S);
+  function readout(){
+    const ma=Math.hypot(A.x,A.y),mb=Math.hypot(B.x,B.y);
+    const R={x:A.x+B.x,y:A.y+B.y};
+    let d=Math.atan2(B.y,B.x)-Math.atan2(A.y,A.x);
+    while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;
+    set('pa-a',f2(ma));set('pa-b',f2(mb));
+    set('pa-th',f1(Math.abs(d)*R2D)+'°');
+    set('pa-r',f2(Math.hypot(R.x,R.y)));
+    set('pa-rd',f1(norm360(Math.atan2(R.y,R.x)*R2D))+'°');
+  }
+  document.getElementById('para-anim').addEventListener('click',()=>{
+    anim={t:0};const t0=performance.now();
+    (function loop(now){
+      anim.t=Math.min(1,(now-t0)/2600);
+      S.cfg.draw(S);
+      if(anim.t<1)requestAnimationFrame(loop);else{anim=null;S.cfg.draw(S);}
+    })(t0);
+  });
+  document.getElementById('para-reset').addEventListener('click',()=>{
+    A={x:5.2,y:1.1};B={x:2.0,y:4.6};anim=null;readout();S.cfg.draw(S);});
+  readout();
+})();
+
+/* ============================================================
+   DEMO 3 — POLYGON
+   ============================================================ */
+(function(){
+  const st=toggles('demo-poly',{});
+  const PAL=[C.green,C.blue,C.violet,'#1E8E60','#B8860B','#2F7D7D'];
+  let vs=[{x:4.2,y:1.0},{x:1.4,y:3.3},{x:-2.6,y:1.6}];
+  const S=stage('cv-poly',{
+    layout(S){S.scale=Math.min(S.W/20,S.H/12);S.ox=S.W*0.17;S.oy=S.H*0.82;},
+    handles(){
+      const hs=[];let p={x:0,y:0};
+      vs.forEach((v,i)=>{p={x:p.x+v.x,y:p.y+v.y};hs.push({id:i,p:{x:p.x,y:p.y}});});
+      return hs;
+    },
+    onDrag(S,h,u){
+      let p={x:0,y:0};
+      for(let i=0;i<h.id;i++){p.x+=vs[i].x;p.y+=vs[i].y;}
+      vs[h.id]={x:u.x-p.x,y:u.y-p.y};
+      readout();S.cfg.draw(S);
+    },
+    draw(S){
+      const ctx=S.ctx;S.clear();S.grid();
+      let p={x:0,y:0};
+      const R=vs.reduce((a,v)=>({x:a.x+v.x,y:a.y+v.y}),{x:0,y:0});
+      if(st.origin){
+        vs.forEach((v,i)=>S.arrow({x:0,y:0},v,PAL[i%PAL.length],{w:2,alpha:.3,dash:[4,4]}));
+      }
+      // shade polygon
+      ctx.save();ctx.beginPath();
+      let q=S.tp({x:0,y:0});ctx.moveTo(q.x,q.y);
+      let acc={x:0,y:0};
+      vs.forEach(v=>{acc={x:acc.x+v.x,y:acc.y+v.y};q=S.tp(acc);ctx.lineTo(q.x,q.y);});
+      ctx.closePath();ctx.fillStyle='rgba(107,204,159,.1)';ctx.fill();ctx.restore();
+      vs.forEach((v,i)=>{
+        const nx={x:p.x+v.x,y:p.y+v.y};
+        S.arrow(p,nx,PAL[i%PAL.length],{w:3.6,hl:15,
+          label:st.labels?String.fromCharCode(65+i):null,lt:.5,loff:18});
+        S.dot(nx,PAL[i%PAL.length],3.5);
+        p=nx;
+      });
+      if(Math.hypot(R.x,R.y)>0.25)
+        S.arrow({x:0,y:0},R,C.gold,{w:5,hl:20,label:'R (closing vector)',lt:.62,loff:-24});
+      else labelPx(ctx,'R = 0  — polygon closed, equilibrium',S.W/2,28,C.gold);
+      S.cfg.handles(S).forEach((h,i)=>S.handle(h.p,PAL[i%PAL.length]));
+      S.dot({x:0,y:0},C.greenD,5);
+    }
+  });
+  st.__cb=()=>S.cfg.draw(S);
+  function readout(){
+    const R=vs.reduce((a,v)=>({x:a.x+v.x,y:a.y+v.y}),{x:0,y:0});
+    let h='';
+    vs.forEach((v,i)=>{h+='<div class="ro"><div class="k">'+String.fromCharCode(65+i)+
+      '</div><div class="v" style="font-size:.84rem">'+f1(v.x)+', '+f1(v.y)+'</div></div>';});
+    h+='<div class="ro accent"><div class="k">&Sigma; = R</div><div class="v" style="font-size:.84rem">'+
+      f2(R.x)+', '+f2(R.y)+'</div></div>';
+    h+='<div class="ro accent"><div class="k">|R|</div><div class="v">'+f2(Math.hypot(R.x,R.y))+'</div></div>';
+    h+='<div class="ro"><div class="k"><i>&theta;</i> of R</div><div class="v">'+
+      (Math.hypot(R.x,R.y)<0.05?'—':f1(norm360(Math.atan2(R.y,R.x)*R2D))+'°')+'</div></div>';
+    document.getElementById('poly-ro').innerHTML=h;
+  }
+  document.getElementById('poly-add').addEventListener('click',()=>{
+    if(vs.length>=6)return;
+    const a=Math.random()*TAU;
+    vs.push({x:+(Math.cos(a)*3).toFixed(1),y:+(Math.sin(a)*2.4).toFixed(1)});
+    readout();S.cfg.draw(S);});
+  document.getElementById('poly-del').addEventListener('click',()=>{
+    if(vs.length>2)vs.pop();readout();S.cfg.draw(S);});
+  document.getElementById('poly-shuffle').addEventListener('click',()=>{
+    for(let i=vs.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));
+      [vs[i],vs[j]]=[vs[j],vs[i]];}
+    readout();S.cfg.draw(S);});
+  document.getElementById('poly-close').addEventListener('click',()=>{
+    const head=vs.slice(0,-1);
+    const s=head.reduce((a,v)=>({x:a.x+v.x,y:a.y+v.y}),{x:0,y:0});
+    vs[vs.length-1]={x:-s.x,y:-s.y};readout();S.cfg.draw(S);});
+  readout();
+})();
+
+window.__VG={stage:stage,stage3d:stage3d,toggles:toggles,arrowPx:arrowPx,
+  labelPx:labelPx,dotPx:dotPx,handlePx:handlePx,C:C,D2R:D2R,R2D:R2D,TAU:TAU,
+  f1:f1,f2:f2,set:set,norm360:norm360};
+})();
+</script>
+<script>
+(function(){
+'use strict';
+const V=window.__VG;
+const {stage,stage3d,toggles,arrowPx,labelPx,dotPx,handlePx,C,D2R,R2D,TAU,f1,f2,set,norm360}=V;
+
+/* ============================================================
+   DEMO 4 — SINE / COSINE TRIANGLE SOLVER
+   ============================================================ */
+(function(){
+  const g=id=>document.getElementById(id);
+  let st={a:40,ta:0,b:60,th:70};
+  const S=stage('cv-sine',{
+    layout(S){
+      const m=Math.max(st.a,st.b)*1.9+1;
+      S.scale=Math.min(S.W/ (m*1.25), S.H/(m*0.95));
+      S.ox=S.W*0.22;S.oy=S.H*0.76;
+    },
+    draw(S){
+      const ctx=S.ctx;S.clear();
+      // dynamic fit
+      const aV={x:st.a*Math.cos(st.ta*D2R),y:st.a*Math.sin(st.ta*D2R)};
+      const bAng=(st.ta+st.th)*D2R;
+      const bV={x:st.b*Math.cos(bAng),y:st.b*Math.sin(bAng)};
+      const R={x:aV.x+bV.x,y:aV.y+bV.y};
+      const xs=[0,aV.x,bV.x,R.x],ys=[0,aV.y,bV.y,R.y];
+      const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+      const bw=Math.max(1,x1-x0),bh=Math.max(1,y1-y0);
+      S.scale=Math.min(S.W*0.70/bw,S.H*0.68/bh);
+      S.ox=S.W*0.5-(x0+x1)/2*S.scale;
+      S.oy=S.H*0.5+(y0+y1)/2*S.scale;
+      // light grid
+      ctx.save();ctx.strokeStyle='#EDF9F3';ctx.lineWidth=1;
+      for(let i=0;i<S.W;i+=28){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,S.H);ctx.stroke();}
+      for(let i=0;i<S.H;i+=28){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(S.W,i);ctx.stroke();}
+      ctx.restore();
+      ctx.save();ctx.strokeStyle='#B9D9CA';ctx.lineWidth=1.4;ctx.setLineDash([6,5]);
+      ctx.beginPath();ctx.moveTo(0,S.oy);ctx.lineTo(S.W,S.oy);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(S.ox,0);ctx.lineTo(S.ox,S.H);ctx.stroke();ctx.restore();
+      // triangle fill
+      ctx.save();ctx.beginPath();
+      [{x:0,y:0},aV,R].forEach((p,i)=>{const q=S.tp(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+      ctx.closePath();ctx.fillStyle='rgba(201,162,39,.1)';ctx.fill();ctx.restore();
+      // B from origin (ghost, to show enclosed angle)
+      S.arrow({x:0,y:0},bV,C.blue,{w:2,dash:[5,4],alpha:.4,label:'B at origin',loff:-18});
+      // enclosed angle arc at origin
+      S.arc({x:0,y:0},Math.min(38,S.scale*st.a*0.34),st.ta*D2R,bAng,C.gold,
+        'θ='+f1(st.th)+'°',{w:2.3});
+      // tip-to-tail
+      S.arrow({x:0,y:0},aV,C.green,{w:4.2,hl:16,label:'A = '+st.a,lt:.5,loff:20});
+      S.arrow(aV,R,C.blue,{w:4.2,hl:16,label:'B = '+st.b,lt:.5,loff:-20});
+      S.arrow({x:0,y:0},R,C.gold,{w:5,hl:19,label:'R = '+f2(Math.hypot(R.x,R.y)),lt:.68,loff:-24});
+      // interior angle at joint
+      const ia=180-st.th;
+      const a1=Math.atan2(-aV.y,-aV.x), a2=Math.atan2(R.y-aV.y,R.x-aV.x);
+      S.arc(aV,26,a1,a2,'#7FA392','α='+f1(ia)+'°',{w:1.8,dash:[4,3]});
+      // phi at origin between R and A
+      let phi=Math.atan2(R.y,R.x)-Math.atan2(aV.y,aV.x);
+      S.arc({x:0,y:0},Math.min(92,S.scale*st.a*0.80),Math.atan2(aV.y,aV.x),
+        Math.atan2(R.y,R.x),C.violet,'φ='+f1(Math.abs(phi)*R2D)+'°',{w:2,dash:[3,3]});
+      S.dot({x:0,y:0},C.greenD,5);S.dot(aV,C.green,4);
+    }
+  });
+  function calc(){
+    const {a,b,th,ta}=st;
+    const R=Math.sqrt(a*a+b*b+2*a*b*Math.cos(th*D2R));
+    const phi=R>0?Math.asin(Math.max(-1,Math.min(1,b*Math.sin(th*D2R)/R)))*R2D:0;
+    set('sn-r',f2(R));
+    set('sn-phi',f1(phi)+'°');
+    set('sn-dir',f1(norm360(ta+phi))+'°');
+    set('sn-alpha',f1(180-th)+'°');
+    g('sn-steps').innerHTML=
+      '<span style="color:#15724F">// law of cosines</span><br>'+
+      'R = &radic;('+a+'&sup2; + '+b+'&sup2; + 2('+a+')('+b+')cos'+f1(th)+'&deg;)<br>'+
+      'R = &radic;('+f1(a*a)+' + '+f1(b*b)+' + '+f1(2*a*b*Math.cos(th*D2R))+') = <b>'+f2(R)+'</b><br>'+
+      '<span style="color:#15724F">// law of sines</span><br>'+
+      '&phi; = sin&#8315;&sup1;('+b+'&middot;sin'+f1(th)+'&deg; / '+f2(R)+') = <b>'+f1(phi)+'&deg;</b><br>'+
+      '<span style="color:#15724F">// direction</span><br>'+
+      '&theta;<sub>R</sub> = '+f1(ta)+'&deg; + '+f1(phi)+'&deg; = <b>'+f1(norm360(ta+phi))+'&deg;</b><br>'+
+      '<span style="color:#8A6D12">range check: '+f1(Math.abs(a-b))+' &le; '+f2(R)+' &le; '+f1(a+b)+' &#10003;</span>';
+    S.cfg.draw(S);
+  }
+  [['sn-a','a'],['sn-ta','ta'],['sn-b','b'],['sn-th','th']].forEach(([id,k])=>{
+    g(id).addEventListener('input',e=>{
+      let v=parseFloat(e.target.value);if(isNaN(v))return;
+      if(k==='th')v=Math.max(0,Math.min(180,v));
+      if(k==='a'||k==='b')v=Math.max(1,v);
+      st[k]=v;calc();
+    });
+  });
+  calc();
+})();
+
+/* ============================================================
+   DEMO 5 — COMPONENT METHOD TABLE
+   ============================================================ */
+(function(){
+  let rows=[{m:50,a:30},{m:35,a:135},{m:40,a:250}];
+  const PAL=[C.green,C.blue,C.violet,'#B8860B','#2F7D7D','#9C5A2D'];
+  const S=stage('cv-comp',{
+    layout(S){S.ox=S.W*0.5;S.oy=S.H*0.52;},
+    draw(S){
+      const ctx=S.ctx;S.clear();
+      const comps=rows.map(r=>({x:r.m*Math.cos(r.a*D2R),y:r.m*Math.sin(r.a*D2R)}));
+      const R=comps.reduce((s,c)=>({x:s.x+c.x,y:s.y+c.y}),{x:0,y:0});
+      const mx=Math.max(1,...comps.map(c=>Math.max(Math.abs(c.x),Math.abs(c.y))),
+        Math.abs(R.x),Math.abs(R.y));
+      S.scale=Math.min(S.W*0.42,S.H*0.42)/mx;
+      S.ox=S.W*0.5;S.oy=S.H*0.52;
+      // grid rings
+      ctx.save();
+      for(let i=1;i<=4;i++){ctx.beginPath();
+        ctx.arc(S.ox,S.oy,mx*S.scale*i/4,0,TAU);
+        ctx.strokeStyle=i===4?'#C6E6D6':'#EDF9F3';ctx.lineWidth=1;ctx.stroke();}
+      ctx.strokeStyle='#B9D9CA';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(0,S.oy);ctx.lineTo(S.W,S.oy);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(S.ox,0);ctx.lineTo(S.ox,S.H);ctx.stroke();
+      ctx.font='600 11px "JetBrains Mono",monospace';ctx.fillStyle='#9FC6B4';
+      ctx.textAlign='left';ctx.fillText('+x',S.W-24,S.oy-7);
+      ctx.fillText('+y',S.ox+7,14);ctx.restore();
+      comps.forEach((c,i)=>{
+        S.arrow({x:0,y:0},c,PAL[i%PAL.length],{w:3.2,hl:14,
+          label:String.fromCharCode(65+i),lt:.58,loff:16});
+        S.arrow({x:0,y:0},{x:c.x,y:0},PAL[i%PAL.length],{w:1.3,dash:[3,4],alpha:.45,noHead:true});
+        S.arrow({x:c.x,y:0},c,PAL[i%PAL.length],{w:1.3,dash:[3,4],alpha:.45,noHead:true});
+      });
+      if(Math.hypot(R.x,R.y)>mx*0.02){
+        S.arrow({x:0,y:0},R,C.gold,{w:5.2,hl:20,label:'R',lt:.72,loff:-20});
+        S.arrow({x:0,y:0},{x:R.x,y:0},C.gold,{w:2,dash:[6,5],alpha:.7,noHead:true,
+          label:'ΣAx='+f1(R.x),lside:R.y>0?-1:1,loff:17});
+        S.arrow({x:R.x,y:0},R,C.gold,{w:2,dash:[6,5],alpha:.7,noHead:true,
+          label:'ΣAy='+f1(R.y),loff:R.x>0?-20:20});
+      }
+      S.dot({x:0,y:0},C.greenD,5);
+    }
+  });
+  function render(){
+    const tb=document.getElementById('comp-body');
+    tb.innerHTML=rows.map((r,i)=>{
+      const ax=r.m*Math.cos(r.a*D2R),ay=r.m*Math.sin(r.a*D2R);
+      return '<tr><td style="font-weight:700;color:'+PAL[i%PAL.length]+'">'+
+        String.fromCharCode(65+i)+'</td>'+
+        '<td><input type="number" data-i="'+i+'" data-k="m" value="'+r.m+'" step="1" style="width:92px"></td>'+
+        '<td><input type="number" data-i="'+i+'" data-k="a" value="'+r.a+'" step="1" style="width:92px"></td>'+
+        '<td class="mono" style="color:'+(ax<0?C.coral:C.green)+'">'+f2(ax)+'</td>'+
+        '<td class="mono" style="color:'+(ay<0?C.coral:C.green)+'">'+f2(ay)+'</td>'+
+        '<td><button class="btn ghost" data-del="'+i+'" style="padding:4px 9px">&times;</button></td></tr>';
+    }).join('');
+    const R=rows.reduce((s,r)=>({x:s.x+r.m*Math.cos(r.a*D2R),y:s.y+r.m*Math.sin(r.a*D2R)}),{x:0,y:0});
+    document.getElementById('comp-foot').innerHTML=
+      '<tr style="background:#D6F2E3"><td colspan="3" style="text-align:right;font-weight:700;'+
+      'padding:11px 13px;border-top:2px solid #15724F">Totals &rarr;</td>'+
+      '<td class="mono" style="font-weight:700;border-top:2px solid #15724F">'+f2(R.x)+'</td>'+
+      '<td class="mono" style="font-weight:700;border-top:2px solid #15724F">'+f2(R.y)+'</td><td style="border-top:2px solid #15724F"></td></tr>';
+    const m=Math.hypot(R.x,R.y);
+    set('cp-sx',f2(R.x));set('cp-sy',f2(R.y));set('cp-r',f2(m));
+    set('cp-th',m<0.01?'—':f1(norm360(Math.atan2(R.y,R.x)*R2D))+'°');
+    set('cp-q',m<0.01?'—':((R.x>=0&&R.y>=0)?'I':(R.x<0&&R.y>=0)?'II':(R.x<0&&R.y<0)?'III':'IV'));
+    tb.querySelectorAll('input').forEach(inp=>{
+      inp.addEventListener('input',e=>{
+        const v=parseFloat(e.target.value);if(isNaN(v))return;
+        rows[+e.target.dataset.i][e.target.dataset.k]=v;
+        // live update without re-render (keeps focus)
+        const tr=e.target.closest('tr'),r=rows[+e.target.dataset.i];
+        const ax=r.m*Math.cos(r.a*D2R),ay=r.m*Math.sin(r.a*D2R);
+        tr.children[3].textContent=f2(ax);tr.children[3].style.color=ax<0?C.coral:C.green;
+        tr.children[4].textContent=f2(ay);tr.children[4].style.color=ay<0?C.coral:C.green;
+        const R2=rows.reduce((s,q)=>({x:s.x+q.m*Math.cos(q.a*D2R),y:s.y+q.m*Math.sin(q.a*D2R)}),{x:0,y:0});
+        document.querySelectorAll('#comp-foot td.mono')[0].textContent=f2(R2.x);
+        document.querySelectorAll('#comp-foot td.mono')[1].textContent=f2(R2.y);
+        const mm=Math.hypot(R2.x,R2.y);
+        set('cp-sx',f2(R2.x));set('cp-sy',f2(R2.y));set('cp-r',f2(mm));
+        set('cp-th',mm<0.01?'—':f1(norm360(Math.atan2(R2.y,R2.x)*R2D))+'°');
+        set('cp-q',mm<0.01?'—':((R2.x>=0&&R2.y>=0)?'I':(R2.x<0&&R2.y>=0)?'II':(R2.x<0&&R2.y<0)?'III':'IV'));
+        S.cfg.draw(S);
+      });
+    });
+    tb.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',e=>{
+      if(rows.length<=1)return;
+      rows.splice(+e.target.dataset.del,1);render();}));
+    S.cfg.draw(S);
+  }
+  document.getElementById('comp-add').addEventListener('click',()=>{
+    if(rows.length>=6)return;
+    rows.push({m:30,a:Math.round(Math.random()*359)});render();});
+  document.getElementById('comp-load').addEventListener('click',()=>{
+    rows=[{m:50,a:30},{m:35,a:135},{m:40,a:250}];render();});
+  render();
+})();
+
+/* ============================================================
+   DEMO 6 — SUBTRACTION
+   ============================================================ */
+(function(){
+  const st=toggles('demo-sub',{});
+  let A={x:5.4,y:3.4}, B={x:3.2,y:-1.6};
+  const S=stage('cv-sub',{
+    layout(S){S.scale=Math.min(S.W/18,S.H/12);S.ox=S.W*0.38;S.oy=S.H*0.52;},
+    handles(){return [{id:'A',p:A},{id:'B',p:B}];},
+    onDrag(S,h,u){
+      const v={x:Math.max(-8,Math.min(8,u.x)),y:Math.max(-6,Math.min(6,u.y))};
+      if(h.id==='A')A=v;else B=v;readout();S.cfg.draw(S);
+    },
+    draw(S){
+      const ctx=S.ctx;S.clear();S.grid();
+      const D={x:A.x-B.x,y:A.y-B.y};
+      const nB={x:-B.x,y:-B.y};
+      if(st.pgram){
+        ctx.save();ctx.beginPath();
+        [{x:0,y:0},A,{x:A.x+B.x,y:A.y+B.y},B].forEach((p,i)=>{
+          const q=S.tp(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+        ctx.closePath();ctx.fillStyle='rgba(107,204,159,.1)';ctx.fill();
+        ctx.strokeStyle=C.greenL;ctx.lineWidth=1.6;ctx.setLineDash([5,5]);ctx.stroke();ctx.restore();
+      }
+      if(st.neg){
+        S.arrow({x:0,y:0},nB,C.coral,{w:3.4,hl:15,label:'-B',lt:.55,loff:-18});
+        // tip to tail A + (-B)
+        S.arrow(A,{x:A.x+nB.x,y:A.y+nB.y},C.coral,{w:2.4,dash:[6,5],alpha:.6,
+          label:'-B moved',loff:-18});
+      }
+      if(st.diag){
+        S.arrow(B,A,C.gold,{w:4.6,hl:18,label:'A - B  (tip of B → tip of A)',lt:.5,loff:20});
+      }
+      if(st.other)S.arrow(A,B,C.violet,{w:3.2,hl:15,label:'B - A',lt:.5,loff:-20,alpha:.85});
+      S.arrow({x:0,y:0},A,C.green,{w:4.2,hl:17,label:'A',lt:.5,loff:19});
+      S.arrow({x:0,y:0},B,C.blue,{w:4.2,hl:17,label:'B',lt:.5,loff:19});
+      // resultant from origin
+      S.arrow({x:0,y:0},D,C.gold,{w:5,hl:19,label:'A - B',lt:.75,loff:-22,alpha:.95});
+      S.handle(A,C.green);S.handle(B,C.blue);
+      S.dot({x:0,y:0},C.greenD,5);
+    }
+  });
+  st.__cb=()=>S.cfg.draw(S);
+  function readout(){
+    const D={x:A.x-B.x,y:A.y-B.y};
+    set('sb-a',f1(A.x)+', '+f1(A.y));
+    set('sb-b',f1(B.x)+', '+f1(B.y));
+    set('sb-d',f2(D.x)+', '+f2(D.y));
+    set('sb-m',f2(Math.hypot(D.x,D.y)));
+    set('sb-dir',f1(norm360(Math.atan2(D.y,D.x)*R2D))+'°');
+  }
+  readout();
+})();
+
+/* ============================================================
+   DEMO 7 — SCALAR MULTIPLE
+   ============================================================ */
+(function(){
+  let k=1.8;
+  const A={x:3.0,y:1.6};
+  const S=stage('cv-scal',{
+    layout(S){S.scale=Math.min(S.W/18,S.H/10);S.ox=S.W*0.5;S.oy=S.H*0.5;},
+    draw(S){
+      S.clear();S.grid({ticks:false});
+      const K={x:A.x*k,y:A.y*k};
+      S.arrow({x:0,y:0},K,k<0?C.coral:C.gold,{w:6,hl:20,
+        label:'kA',lt:.78,loff:-20});
+      S.arrow({x:0,y:0},A,C.green,{w:3.4,hl:14,label:'A',lt:.5,loff:17});
+      S.dot({x:0,y:0},C.greenD,5);
+      labelPx(S.ctx,'k = '+f2(k),S.W-56,20,k<0?C.coral:C.gold);
+    }
+  });
+  function sync(){
+    const K={x:A.x*k,y:A.y*k};
+    set('sc-kv',f2(k));
+    set('sc-a',f1(A.x)+', '+f1(A.y));
+    set('sc-ka',f2(K.x)+', '+f2(K.y));
+    set('sc-m',f2(Math.hypot(K.x,K.y)));
+    set('sc-d',Math.abs(k)<0.02?'undefined':(k>0?'same as A':'opposite'));
+    S.cfg.draw(S);
+  }
+  document.getElementById('sc-k').addEventListener('input',e=>{k=+e.target.value;sync();});
+  sync();
+})();
+
+/* ============================================================
+   DEMO 8 — DOT PRODUCT
+   ============================================================ */
+(function(){
+  const st=toggles('demo-dot',{});
+  let A={x:6.0,y:1.0}, B={x:2.6,y:4.2};
+  const S=stage('cv-dot',{
+    layout(S){S.scale=Math.min(S.W/13.5,S.H/9);S.ox=S.W*0.17;S.oy=S.H*0.70;},
+    handles(){return [{id:'A',p:A},{id:'B',p:B}];},
+    onDrag(S,h,u){
+      const v={x:Math.max(-7,Math.min(10,u.x)),y:Math.max(-4,Math.min(7,u.y))};
+      if(h.id==='A')A=v;else B=v;readout();S.cfg.draw(S);
+    },
+    draw(S){
+      const ctx=S.ctx;S.clear();S.grid();
+      const ma=Math.hypot(A.x,A.y),mb=Math.hypot(B.x,B.y);
+      const dot=A.x*B.x+A.y*B.y;
+      const u={x:A.x/(ma||1),y:A.y/(ma||1)};
+      const projLen=dot/(ma||1);
+      const P={x:u.x*projLen,y:u.y*projLen};
+      if(st.rect){
+        // rectangle of area |A| * proj  drawn along A
+        const n={x:-u.y,y:u.x};
+        const hgt=1.0;
+        ctx.save();ctx.beginPath();
+        [{x:0,y:0},A,{x:A.x+n.x*hgt*Math.sign(projLen||1),y:A.y+n.y*hgt*Math.sign(projLen||1)},
+         {x:n.x*hgt*Math.sign(projLen||1),y:n.y*hgt*Math.sign(projLen||1)}]
+          .forEach((p,i)=>{const q=S.tp(p);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);});
+        ctx.closePath();ctx.fillStyle='rgba(21,114,79,.08)';ctx.fill();ctx.restore();
+      }
+      if(st.proj){
+        // drop perpendicular from B to line of A
+        S.arrow(B,P,'#9FC6B4',{w:1.8,dash:[5,4],noHead:true});
+        S.arrow({x:0,y:0},P,C.gold,{w:11,hl:20,alpha:.42,
+          label:'B cosθ = '+f2(projLen),lt:.42,loff:26,lside:1});
+        // right angle mark
+        const q=S.tp(P),bq=S.tp(B);
+        ctx.save();ctx.strokeStyle='#9FC6B4';ctx.lineWidth=1.6;
+        const d1={x:(bq.x-q.x),y:(bq.y-q.y)},L1=Math.hypot(d1.x,d1.y)||1;
+        const d2={x:-u.x,y:u.y},L2=1;
+        const s=10;
+        ctx.beginPath();
+        ctx.moveTo(q.x+d1.x/L1*s,q.y+d1.y/L1*s);
+        ctx.lineTo(q.x+d1.x/L1*s+d2.x*s,q.y+d1.y/L1*s+d2.y*s*1);
+        ctx.lineTo(q.x+d2.x*s,q.y+d2.y*s);
+        ctx.stroke();ctx.restore();
+      }
+      // angle arc
+      let d=Math.atan2(B.y,B.x)-Math.atan2(A.y,A.x);
+      while(d>Math.PI)d-=TAU;while(d<-Math.PI)d+=TAU;
+      S.arc({x:0,y:0},Math.min(56,S.scale*1.4),Math.atan2(A.y,A.x),
+        Math.atan2(A.y,A.x)+d,dot<0?C.coral:C.greenL,
+        'θ='+f1(Math.abs(d)*R2D)+'°',{w:2.4});
+      S.arrow({x:0,y:0},A,C.green,{w:4.4,hl:17,label:'A',lt:.42,loff:19});
+      S.arrow({x:0,y:0},B,C.blue,{w:4.4,hl:17,label:'B',lt:.5,loff:-19});
+      if(st.work){
+        labelPx(ctx,'W = F·d = '+f2(dot)+'  (treat A as F, B as d)',S.W*0.5,22,C.greenD);
+      }
+      S.handle(A,C.green);S.handle(B,C.blue);
+      S.dot({x:0,y:0},C.greenD,5);
+    }
+  });
+  st.__cb=()=>S.cfg.draw(S);
+  function readout(){
+    const ma=Math.hypot(A.x,A.y),mb=Math.hypot(B.x,B.y);
+    const dot=A.x*B.x+A.y*B.y;
+    const th=(ma&&mb)?Math.acos(Math.max(-1,Math.min(1,dot/(ma*mb))))*R2D:0;
+    set('dt-a',f1(A.x)+', '+f1(A.y));
+    set('dt-b',f1(B.x)+', '+f1(B.y));
+    set('dt-th',f1(th)+'°');
+    set('dt-d',f2(dot));
+    set('dt-p',f2(dot/(ma||1)));
+    set('dt-rel',Math.abs(dot)<0.08?'perpendicular':(dot>0?(th<10?'nearly parallel':'acute (agree)'):(th>170?'antiparallel':'obtuse (oppose)')));
+  }
+  readout();
+})();
+
+/* ============================================================
+   DEMO 9 — CROSS PRODUCT (3D)
+   ============================================================ */
+(function(){
+  const st=toggles('demo-cross',{});
+  let A={x:3,y:1,z:0}, B={x:-1,y:3,z:1};
+  let spin=false;
+  const cross=(a,b)=>({x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x});
+  const mag=v=>Math.hypot(v.x,v.y,v.z);
+  const S=stage3d('cv-cross',{span:14,draw(S){
+    const X=cross(A,B), mX=mag(X);
+    const L=Math.max(mag(A),mag(B),1), cap=L*1.3;
+    const sc=mX>cap?cap/mX:1;
+    const Xs={x:X.x*sc,y:X.y*sc,z:X.z*sc};
+    const AX=Math.max(L,mX*sc)*1.3;
+    const fitPts=[A,B,{x:A.x+B.x,y:A.y+B.y,z:A.z+B.z},Xs,
+      {x:AX,y:0,z:0},{x:0,y:AX,z:0},{x:0,y:0,z:AX}];
+    if(st.swap)fitPts.push({x:-Xs.x,y:-Xs.y,z:-Xs.z});
+    S.fit(fitPts,0.80,0.76);
+    S.clear();S.axes3(AX);
+    if(st.plane){
+      const k=2.2;
+      S.poly3([{x:-A.x*k-B.x*k,y:-A.y*k-B.y*k,z:-A.z*k-B.z*k},
+               {x:A.x*k-B.x*k,y:A.y*k-B.y*k,z:A.z*k-B.z*k},
+               {x:A.x*k+B.x*k,y:A.y*k+B.y*k,z:A.z*k+B.z*k},
+               {x:-A.x*k+B.x*k,y:-A.y*k+B.y*k,z:-A.z*k+B.z*k}],'#6BCC9F',null,.07);
+    }
+    if(st.pgram){
+      S.poly3([{x:0,y:0,z:0},A,{x:A.x+B.x,y:A.y+B.y,z:A.z+B.z},B],'#C9A227','#C9A227',.22);
+    }
+    if(st.swap){
+      S.arrow3({x:0,y:0,z:0},{x:-Xs.x,y:-Xs.y,z:-Xs.z},C.coral,{w:3.4,hl:14});
+      S.label3('B×A',{x:-Xs.x*1.12,y:-Xs.y*1.12,z:-Xs.z*1.12},C.coral);
+    }
+    S.arrow3({x:0,y:0,z:0},A,C.green,{w:4.2,hl:15});
+    S.label3('A',{x:A.x*1.14,y:A.y*1.14,z:A.z*1.14},C.green);
+    S.arrow3({x:0,y:0,z:0},B,C.blue,{w:4.2,hl:15});
+    S.label3('B',{x:B.x*1.14,y:B.y*1.14,z:B.z*1.14},C.blue);
+    S.arrow3({x:0,y:0,z:0},Xs,C.violet,{w:4.8,hl:17});
+    S.label3('A×B',{x:Xs.x*1.13,y:Xs.y*1.13,z:Xs.z*1.13},C.violet);
+    if(sc!==1)labelPx(S.ctx,'A×B shown at ×'+f2(sc)+' of true length — |A×B| = '+f2(mX),S.W/2,S.H-14,'#7FA392');
+    dotPx(S.ctx,S.p3({x:0,y:0,z:0}),C.greenD,5);
+  }});
+  S.yaw=-1.02;S.pitch=0.50;
+  st.__cb=()=>S.cfg.draw(S);
+  function sync(){
+    const X=cross(A,B), mX=mag(X), ma=mag(A), mb=mag(B);
+    const dotv=A.x*B.x+A.y*B.y+A.z*B.z;
+    const th=(ma&&mb)?Math.acos(Math.max(-1,Math.min(1,dotv/(ma*mb))))*R2D:0;
+    set('cr-res','⟨'+f1(X.x)+', '+f1(X.y)+', '+f1(X.z)+'⟩');
+    set('cr-mag',f2(mX));
+    set('cr-th',f1(th)+'°');
+    set('cr-chk',f2(A.x*X.x+A.y*X.y+A.z*X.z)+' (=0)');
+    S.cfg.draw(S);
+  }
+  [['cr-ax',A,'x'],['cr-ay',A,'y'],['cr-az',A,'z'],
+   ['cr-bx',B,'x'],['cr-by',B,'y'],['cr-bz',B,'z']].forEach(([id,obj,k])=>{
+    const el=document.getElementById(id);
+    el.addEventListener('input',e=>{obj[k]=+e.target.value;
+      set(id+'v',f1(obj[k]));sync();});
+    set(id+'v',f1(obj[k]));
+  });
+  document.getElementById('cr-spin').addEventListener('click',e=>{
+    spin=!spin;e.target.textContent=spin?'■ Stop':'↻ Auto-rotate';
+    (function loop(){if(!spin)return;S.yaw+=0.006;S.cfg.draw(S);requestAnimationFrame(loop);})();
+  });
+  sync();
+})();
+
+/* ============================================================
+   DEMO 10 — 3D VECTOR EXPLORER
+   ============================================================ */
+(function(){
+  const st=toggles('demo-3d',{});
+  let A={x:4,y:3,z:5};
+  let spin=false;
+  const S=stage3d('cv-3d',{span:16,draw(S){
+    const m=Math.hypot(A.x,A.y,A.z);
+    const AX=Math.max(5,Math.abs(A.x),Math.abs(A.y),Math.abs(A.z))*1.08;
+    S.fit([A,{x:A.x,y:A.y,z:0},{x:AX,y:0,z:0},{x:0,y:AX,z:0},{x:0,y:0,z:AX},
+      {x:-AX*0.6,y:0,z:0},{x:0,y:-AX*0.6,z:0},{x:0,y:0,z:-AX*0.6},
+      {x:A.x,y:0,z:A.z},{x:0,y:A.y,z:A.z}],0.72,0.74);
+    S.clear();S.axes3(AX);
+    if(st.box){
+      const o={x:0,y:0,z:0};
+      const pts=[{x:A.x,y:0,z:0},{x:A.x,y:A.y,z:0},{x:0,y:A.y,z:0},
+                 {x:0,y:0,z:A.z},{x:A.x,y:0,z:A.z},{x:0,y:A.y,z:A.z}];
+      S.poly3([o,{x:A.x,y:0,z:0},{x:A.x,y:A.y,z:0},{x:0,y:A.y,z:0}],'#6BCC9F',null,.1);
+      [[o,pts[0]],[pts[0],pts[1]],[pts[1],pts[2]],[pts[2],o],
+       [o,pts[3]],[pts[0],pts[4]],[pts[1],A],[pts[2],pts[5]],
+       [pts[3],pts[4]],[pts[4],A],[A,pts[5]],[pts[5],pts[3]]]
+        .forEach(([a,b])=>S.line3(a,b,'#A9E3C6',{dash:[4,4],w:1.3}));
+      S.arrow3(o,{x:A.x,y:0,z:0},C.gold,{w:2.6,dash:[6,4]});
+      S.label3('Ax='+f1(A.x),{x:A.x*0.55,y:-0.5,z:-0.45},'#8A6D12');
+      S.arrow3(o,{x:0,y:A.y,z:0},C.gold,{w:2.6,dash:[6,4]});
+      S.label3('Ay='+f1(A.y),{x:-0.6,y:A.y*0.55,z:-0.45},'#8A6D12');
+      S.arrow3(o,{x:0,y:0,z:A.z},C.gold,{w:2.6,dash:[6,4]});
+      S.label3('Az='+f1(A.z),{x:-0.7,y:-0.7,z:A.z*0.6},'#8A6D12');
+    }
+    if(st.proj){
+      S.line3({x:A.x,y:A.y,z:0},A,'#2E6FB7',{dash:[3,4],w:1.6});
+      S.arrow3({x:0,y:0,z:0},{x:A.x,y:A.y,z:0},C.blue,{w:3,alpha:.75});
+      S.label3('shadow in xy',{x:A.x*0.62,y:A.y*0.62,z:-0.55},C.blue);
+      dotPx(S.ctx,S.p3({x:A.x,y:A.y,z:0}),C.blue,3.6);
+    }
+    if(st.unitv&&m>0){
+      S.arrow3({x:0,y:0,z:0},{x:A.x/m,y:A.y/m,z:A.z/m},C.violet,{w:6,hl:12});
+    }
+    if(st.angles&&m>0){
+      const r=Math.min(2.6,m*0.55);
+      ['x','y','z'].forEach((ax,i)=>{
+        const base={x:0,y:0,z:0};base[ax]=r;
+        const u={x:A.x/m*r,y:A.y/m*r,z:A.z/m*r};
+        const N=16;const pts=[];
+        for(let j=0;j<=N;j++){
+          const t=j/N;
+          const p={x:base.x*(1-t)+u.x*t,y:base.y*(1-t)+u.y*t,z:base.z*(1-t)+u.z*t};
+          const L=Math.hypot(p.x,p.y,p.z)||1;
+          pts.push({x:p.x/L*r,y:p.y/L*r,z:p.z/L*r});
+        }
+        S.ctx.save();S.ctx.beginPath();
+        pts.forEach((p,j)=>{const q=S.p3(p);j?S.ctx.lineTo(q.x,q.y):S.ctx.moveTo(q.x,q.y);});
+        S.ctx.strokeStyle=[C.green,C.blue,C.violet][i];S.ctx.lineWidth=2;
+        S.ctx.setLineDash([4,3]);S.ctx.stroke();S.ctx.restore();
+        const mid=pts[Math.floor(N/2)];
+        S.label3(['α','β','γ'][i],{x:mid.x*1.18,y:mid.y*1.18,z:mid.z*1.18},
+          [C.green,C.blue,C.violet][i]);
+      });
+    }
+    S.arrow3({x:0,y:0,z:0},A,'#0B3D2E',{w:5,hl:18});
+    S.label3('A = ⟨'+f1(A.x)+', '+f1(A.y)+', '+f1(A.z)+'⟩',
+      {x:A.x*1.16,y:A.y*1.16,z:A.z*1.16+0.4},'#0B3D2E');
+    dotPx(S.ctx,S.p3({x:0,y:0,z:0}),C.greenD,5);
+  }});
+  st.__cb=()=>S.cfg.draw(S);
+  function sync(){
+    const m=Math.hypot(A.x,A.y,A.z);
+    set('v3-mag',f2(m));
+    const ang=v=>m?f1(Math.acos(Math.max(-1,Math.min(1,v/m)))*R2D)+'°':'—';
+    set('v3-al',ang(A.x));set('v3-be',ang(A.y));set('v3-ga',ang(A.z));
+    set('v3-unit',m?'⟨'+f2(A.x/m)+', '+f2(A.y/m)+', '+f2(A.z/m)+'⟩':'—');
+    const c=m?(A.x*A.x+A.y*A.y+A.z*A.z)/(m*m):0;
+    set('v3-chk',f2(c));
+    S.cfg.draw(S);
+  }
+  [['v3-x','x'],['v3-y','y'],['v3-z','z']].forEach(([id,k])=>{
+    const el=document.getElementById(id);
+    el.addEventListener('input',e=>{A[k]=+e.target.value;set(id+'v',f1(A[k]));sync();});
+    set(id+'v',f1(A[k]));
+  });
+  document.getElementById('v3-spin').addEventListener('click',e=>{
+    spin=!spin;e.target.textContent=spin?'■ Stop':'↻ Auto-rotate';
+    (function loop(){if(!spin)return;S.yaw+=0.006;S.cfg.draw(S);requestAnimationFrame(loop);})();
+  });
+  document.getElementById('v3-view').addEventListener('click',()=>{
+    S.yaw=-0.62;S.pitch=0.42;S.cfg.draw(S);});
+  sync();
+})();
+
+/* ============================================================
+   TABS
+   ============================================================ */
+document.querySelectorAll('.tabs').forEach(group=>{
+  group.querySelectorAll('.tab').forEach(t=>{
+    t.addEventListener('click',()=>{
+      group.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+      t.classList.add('on');
+      const ids=[...group.querySelectorAll('.tab')].map(x=>x.dataset.p);
+      ids.forEach(id=>{const p=document.getElementById(id);
+        if(p)p.classList.toggle('on',id===t.dataset.p);});
+      window.dispatchEvent(new Event('resize'));
+    });
+  });
+});
+// deep links into tab panels
+document.querySelectorAll('#nav a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    const id=a.getAttribute('href').slice(1);
+    const map={s2a:'p2a',s2b:'p2b',s2c:'p2c',s2d:'p2d'};
+    if(map[id]){
+      const btn=document.querySelector('.tab[data-p="'+map[id]+'"]');
+      if(btn)btn.click();
+    }
+  });
+});
+
+/* ============================================================
+   NAV / SCROLLSPY / PROGRESS / MOBILE
+   ============================================================ */
+(function(){
+  const MAIN=['s1','s2','s3','s4','s5','quiz','summary'];
+  // sub-items that are chosen by scrolling (section 4) vs by tab (section 2)
+  const SCROLL_SUB={s4:['s4a','s4b','s4c']};
+  const TAB_SUB={p2a:'s2a',p2b:'s2b',p2c:'s2c',p2d:'s2d'};
+  const byHref={};
+  document.querySelectorAll('#nav a').forEach(a=>{byHref[a.getAttribute('href').slice(1)]=a;});
+  const el=id=>document.getElementById(id);
+  const line=(id)=>{const e=el(id);return e?e.getBoundingClientRect().top:Infinity;};
+  let lastMain=null,lastSub=null;
+
+  function onScroll(){
+    const sc=window.scrollY||document.documentElement.scrollTop;
+    const h=document.documentElement.scrollHeight-window.innerHeight;
+    el('progress').style.width=(h>0?(sc/h*100):0)+'%';
+
+    // --- which main section are we in? (same rule the bottom dock uses)
+    const mark=window.innerHeight*0.42;
+    let main=MAIN[0];
+    MAIN.forEach(id=>{if(line(id)<mark)main=id;});
+
+    // --- which sub-item inside it?
+    let sub=null;
+    if(SCROLL_SUB[main]){
+      SCROLL_SUB[main].forEach(id=>{if(line(id)<window.innerHeight*0.5)sub=id;});
+    }else if(main==='s2'){
+      const on=document.querySelector('#tabs-add .tab.on');
+      if(on)sub=TAB_SUB[on.dataset.p]||null;
+    }
+
+    if(main!==lastMain||sub!==lastSub){
+      lastMain=main;lastSub=sub;
+      Object.keys(byHref).forEach(id=>{
+        byHref[id].classList.toggle('active',id===main);
+        byHref[id].classList.toggle('active-sub',id===sub);
+      });
+      // keep the highlighted item inside the visible part of the sidebar
+      const act=byHref[sub]||byHref[main];
+      if(act&&act.scrollIntoView&&window.innerWidth>860)
+        act.scrollIntoView({block:'nearest'});
+    }
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll);
+  // tabs change which sub-item is current without any scrolling
+  document.querySelectorAll('#tabs-add .tab').forEach(t=>
+    t.addEventListener('click',()=>{lastSub='__';onScroll();}));
+  onScroll();
+  const sb=document.getElementById('sidebar'),scrim=document.getElementById('scrim');
+  const close=()=>{sb.classList.remove('open');scrim.style.display='none';};
+  document.getElementById('menuBtn').addEventListener('click',()=>{
+    const open=sb.classList.toggle('open');scrim.style.display=open?'block':'none';});
+  scrim.addEventListener('click',close);
+  document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{
+    if(window.innerWidth<=860)close();}));
+})();
+
+/* reveal on scroll */
+(function(){
+  const els=document.querySelectorAll('.card,.formula,.callout,.demo,table,.steps,.vs');
+  els.forEach(e=>e.classList.add('reveal'));
+  if(!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));return;}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}
+  }),{rootMargin:'0px 0px -8% 0px',threshold:0.04});
+  els.forEach(e=>io.observe(e));
+})();
+
+
+
+/* ============================================================
+   COVER PAGE
+   ============================================================ */
+(function(){
+  const cover=document.getElementById('cover');
+  if(!cover)return;
+  document.body.classList.add('locked');
+  let gone=false;
+  function dismiss(){
+    if(gone)return;gone=true;
+    cover.classList.add('gone');
+    document.body.classList.remove('locked');
+    document.body.classList.add('started');
+    window.scrollTo(0,0);
+    setTimeout(()=>{cover.style.display='none';
+      window.dispatchEvent(new Event('scroll'));
+      window.dispatchEvent(new Event('resize'));},900);
+  }
+  document.getElementById('cv-go').addEventListener('click',dismiss);
+  cover.addEventListener('wheel',e=>{if(e.deltaY>8)dismiss();},{passive:true});
+  let ty=null;
+  cover.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;},{passive:true});
+  cover.addEventListener('touchmove',e=>{
+    if(ty!==null&&ty-e.touches[0].clientY>26)dismiss();},{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(gone)return;
+    if(['ArrowDown','PageDown',' ','Enter','Escape'].indexOf(e.key)>-1){dismiss();e.preventDefault();}
+  });
+  // a link straight into a section (…/index.html#s3) skips the cover
+  if(location.hash&&location.hash.length>1&&document.querySelector(location.hash)){
+    cover.classList.add('gone');cover.style.display='none';
+    document.body.classList.remove('locked');document.body.classList.add('started');gone=true;
+  }
+})();
+
+/* ============================================================
+   BOTTOM NAVIGATION — pager cards + floating dock
+   ============================================================ */
+(function(){
+  const SEC=[
+    {id:'s1',n:'01',t:'Vector Representation & Direction',short:'Representation'},
+    {id:'s2',n:'02',t:'Vector Addition',short:'Addition'},
+    {id:'s3',n:'03',t:'Vector Subtraction',short:'Subtraction'},
+    {id:'s4',n:'04',t:'Vector Multiplication',short:'Multiplication'},
+    {id:'s5',n:'05',t:'Vectors in Space',short:'In Space'},
+    {id:'quiz',n:'\u2713',t:'Check Yourself',short:'Quiz'},
+    {id:'summary',n:'\u2261',t:'One-page Summary',short:'Summary'}
+  ];
+  const el=id=>document.getElementById(id);
+  const go=id=>{const t=el(id);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});};
+
+  /* --- pager cards at the end of every section --- */
+  SEC.forEach((sec,i)=>{
+    const host=el(sec.id);if(!host)return;
+    const prev=SEC[i-1],next=SEC[i+1];
+    const d=document.createElement('div');
+    d.className='pager';
+    d.innerHTML=
+      (prev?'<a href="#'+prev.id+'" class="prev"><span class="pk">\u2190 Previous</span>'+
+            '<span class="pt">'+prev.t+'</span></a>'
+           :'<a class="prev disabled" aria-hidden="true"><span class="pk">.</span><span class="pt">.</span></a>')+
+      (next?'<a href="#'+next.id+'" class="next"><span class="pk">Next \u2192</span>'+
+            '<span class="pt">'+next.t+'</span></a>'
+           :'<a href="#top" class="next"><span class="pk">Back to the start \u2191</span>'+
+            '<span class="pt">Return to the top</span></a>');
+    host.appendChild(d);
+  });
+
+  /* --- floating dock --- */
+  const dock=el('dock');
+  dock.innerHTML=
+    '<button class="nv" id="dk-prev" title="Previous section" aria-label="Previous section">\u2039</button>'+
+    '<div class="dots">'+SEC.map(x=>
+      '<button class="dt" data-id="'+x.id+'" title="'+x.t+'">'+
+      '<span class="num">'+x.n+'</span><span class="nm">'+x.short+'</span></button>').join('')+
+    '</div>'+
+    '<button class="nv" id="dk-next" title="Next section" aria-label="Next section">\u203A</button>'+
+    '<span class="sep"></span>'+
+    '<button class="top" id="dk-top" title="Back to top" aria-label="Back to top">\u2191</button>';
+
+  const dots=[...dock.querySelectorAll('.dt')];
+  dots.forEach(b=>b.addEventListener('click',()=>go(b.dataset.id)));
+  el('dk-top').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+  let cur=0;
+  const step=d=>{const i=Math.max(0,Math.min(SEC.length-1,cur+d));go(SEC[i].id);};
+  el('dk-prev').addEventListener('click',()=>step(-1));
+  el('dk-next').addEventListener('click',()=>step(1));
+
+  function update(){
+    const y=window.scrollY||document.documentElement.scrollTop;
+    dock.classList.toggle('show',document.body.classList.contains('started')&&y>60);
+    let idx=0;
+    SEC.forEach((x,i)=>{const e=el(x.id);
+      if(e&&e.getBoundingClientRect().top<window.innerHeight*0.42)idx=i;});
+    if(idx!==cur||!dots[cur].classList.contains('on')){
+      cur=idx;
+      dots.forEach((b,i)=>b.classList.toggle('on',i===cur));
+      const act=dots[cur];
+      if(act&&act.scrollIntoView)act.scrollIntoView({block:'nearest',inline:'center'});
+    }
+    el('dk-prev').disabled=cur===0;
+    el('dk-next').disabled=cur===SEC.length-1;
+  }
+  window.addEventListener('scroll',update,{passive:true});
+  window.addEventListener('resize',update);update();
+
+  /* --- keyboard: arrows jump sections when nothing is focused --- */
+  document.addEventListener('keydown',e=>{
+    if(e.metaKey||e.ctrlKey||e.altKey)return;
+    const t=e.target,tag=(t.tagName||'').toLowerCase();
+    if(tag==='input'||tag==='select'||tag==='textarea'||tag==='button'||t.isContentEditable)return;
+    if(e.key==='ArrowRight'){step(1);e.preventDefault();}
+    else if(e.key==='ArrowLeft'){step(-1);e.preventDefault();}
+  });
+})();
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+(function(){
+  const Q=[
+    {q:'A vector has components ⟨−3, −4⟩. What is its direction in standard position?',
+     o:['53.1°','126.9°','233.1°','306.9°'],c:2,
+     f:'θ_ref = tan⁻¹(4/3) = 53.1°. Both components are negative, so the vector is in quadrant III: θ = 180° + 53.1° = 233.1°.'},
+    {q:'Two forces of 30 N and 40 N act at 90° to each other. The resultant is:',
+     o:['10 N','50 N','70 N','35 N'],c:1,
+     f:'At 90° the cosine term vanishes, so R = √(30² + 40²) = √2500 = 50 N — straight Pythagoras.'},
+    {q:'When a chain of vectors drawn tip-to-tail closes back onto its starting point, the resultant is:',
+     o:['The longest vector','The sum of the magnitudes','Zero','Undefined'],c:2,
+     f:'A closed polygon means the arrow from the first tail to the last tip has zero length. For forces this is the condition for equilibrium, ΣF = 0.'},
+    {q:'In the cosine law R = √(A² + B² + 2AB cosθ), the angle θ is:',
+     o:['The interior angle of the triangle','The angle between the vectors drawn from a common tail',
+        'The angle of R from the x-axis','Always 90°'],c:1,
+     f:'The plus sign in front of 2AB only works when θ is the enclosed angle. The triangle interior angle is 180° − θ, which is why the textbook triangle form carries a minus sign instead.'},
+    {q:'<span class="vv">A</span> − <span class="vv">B</span>, drawn with both vectors from a common tail, is the arrow that runs:',
+     o:['From the tip of <span class="vv">A</span> to the tip of <span class="vv">B</span>','From the tip of <span class="vv">B</span> to the tip of <span class="vv">A</span>',
+        'Along the long diagonal of the parallelogram','From the origin to the midpoint'],c:1,
+     f:'Subtraction points toward the first letter: <span class="vv">A</span> − <span class="vv">B</span> runs from the tip of <span class="vv">B</span> to the tip of <span class="vv">A</span>. It is the other diagonal of the parallelogram.'},
+    {q:'If <span class="vv">A</span> · <span class="vv">B</span> = 0 and neither vector is zero, then the vectors are:',
+     o:['Parallel','Antiparallel','Perpendicular','Equal'],c:2,
+     f:'A·B = AB cosθ, so a zero dot product with nonzero magnitudes forces cosθ = 0, i.e. θ = 90°.'},
+    {q:'Which statement about the cross product is TRUE?',
+     o:['<span class="vv">A</span>×<span class="vv">B</span> = <span class="vv">B</span>×<span class="vv">A</span>','<span class="vv">A</span>×<span class="vv">B</span> is a scalar',
+        '<span class="vv">A</span>×<span class="vv">A</span> = <span class="vv">0</span>','|<span class="vv">A</span>×<span class="vv">B</span>| is largest when θ = 0°'],c:2,
+     f:'A vector crossed with itself gives the zero vector, because sin 0° = 0. The cross product is anticommutative, returns a vector, and is largest at θ = 90°.'},
+    {q:'For <span class="vv">A</span> = ⟨2, 3, 6⟩, the angle γ it makes with the +z axis is:',
+     o:['31.0°','45.0°','59.0°','74.5°'],c:0,
+     f:'|A| = √(4+9+36) = √49 = 7, so cosγ = 6/7 = 0.857 and γ = 31.0°.'}
+  ];
+  const holder=document.getElementById('quiz-holder');
+  let answered=0;
+  function build(){
+    answered=0;
+    holder.innerHTML=Q.map((q,i)=>
+      '<div class="q" data-i="'+i+'"><div class="qt">'+(i+1)+'. '+q.q+'</div><div class="opts">'+
+      q.o.map((o,j)=>'<button class="opt" data-j="'+j+'">'+
+        String.fromCharCode(65+j)+'. '+o+'</button>').join('')+
+      '</div><div class="fb"></div></div>').join('');
+    holder.querySelectorAll('.q').forEach(qe=>{
+      const i=+qe.dataset.i;
+      qe.querySelectorAll('.opt').forEach(b=>{
+        b.addEventListener('click',()=>{
+          if(qe.dataset.done)return;
+          qe.dataset.done='1';answered++;
+          const j=+b.dataset.j;
+          qe.querySelectorAll('.opt').forEach((x,k)=>{
+            if(k===Q[i].c)x.classList.add('right');
+            else if(k===j)x.classList.add('wrong');
+          });
+          const fb=qe.querySelector('.fb');
+          fb.innerHTML='<b style="color:#F3E3AE">'+(j===Q[i].c?'Correct. ':'Not quite. ')+
+            '</b>'+Q[i].f;
+          fb.classList.add('show');
+          set('quiz-score',answered+' / '+Q.length+' answered');
+        });
+      });
+    });
+    set('quiz-score','0 / '+Q.length+' answered');
+  }
+  document.getElementById('quiz-reset').addEventListener('click',build);
+  build();
+})();
+
+})();
+</script>
+</body>
+</html>

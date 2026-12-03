@@ -1,0 +1,18 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node tooling, if ever added
+node_modules/
+package-lock.json
+
+# Logs & scratch
+*.log
+/tmp/
